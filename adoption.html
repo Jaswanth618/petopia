@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pet Adoption – Petopia</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+
+<div id="header-placeholder"></div>
+
+<main class="page-main">
+  <div class="page-banner page-banner--adoption">
+    <h1><i class="fa-solid fa-heart"></i> Pet Adoption</h1>
+    <p>Find your perfect companion and give a pet a loving forever home</p>
+  </div>
+
+  <!-- Why Adopt -->
+  <section class="why-adopt">
+    <div class="why-adopt-content">
+      <h2>Why Adopt a Pet?</h2>
+      <p>Every year millions of animals wait in shelters for a loving home. When you adopt, you save a life and gain a loyal companion. Petopia connects you with responsible shelters and rescue organizations in your area.</p>
+      <div class="adopt-reasons">
+        <div class="adopt-reason"><i class="fa-solid fa-heart"></i><span>Save a Life</span></div>
+        <div class="adopt-reason"><i class="fa-solid fa-dollar-sign"></i><span>Often Vaccinated & Microchipped</span></div>
+        <div class="adopt-reason"><i class="fa-solid fa-home"></i><span>Support Local Shelters</span></div>
+        <div class="adopt-reason"><i class="fa-solid fa-paw"></i><span>Unconditional Love</span></div>
+      </div>
+    </div>
+    <div class="why-adopt-img">
+      <div class="adoption-circle-bg"></div>
+      <i class="fa-solid fa-paw adopt-paw-icon"></i>
+    </div>
+  </section>
+
+  <!-- Filter Bar -->
+  <section class="clinic-search-bar">
+    <div class="clinic-search-inner">
+      <div class="clinic-search-input">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="pet-search" placeholder="Search by name, breed, or location..." oninput="filterPets()">
+      </div>
+      <div class="clinic-filter-group">
+        <select id="pet-type-filter" onchange="filterPets()">
+          <option value="all">All Pets</option>
+          <option value="dog">Dogs</option>
+          <option value="cat">Cats</option>
+          <option value="bird">Birds</option>
+          <option value="rabbit">Rabbits</option>
+        </select>
+        <select id="pet-age-filter" onchange="filterPets()">
+          <option value="all">Any Age</option>
+          <option value="young">Young (under 2)</option>
+          <option value="adult">Adult (2–7)</option>
+          <option value="senior">Senior (7+)</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pets Available for Adoption -->
+  <section class="clinics-section">
+    <h2 class="section-heading">Pets Available for Adoption</h2>
+    <div class="adoption-grid" id="adoption-grid"></div>
+    <div id="no-pets" class="no-results" style="display:none;">
+      <i class="fa-solid fa-paw"></i>
+      <p>No pets match your search. Try different filters.</p>
+    </div>
+  </section>
+
+  <!-- Adoption Process -->
+  <section class="adopt-process">
+    <h2 class="section-heading">How to Adopt</h2>
+    <div class="process-steps">
+      <div class="process-step">
+        <div class="step-num">1</div>
+        <h3>Browse Pets</h3>
+        <p>Explore available pets from our partner shelters and find your match.</p>
+      </div>
+      <div class="process-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+      <div class="process-step">
+        <div class="step-num">2</div>
+        <h3>Submit Application</h3>
+        <p>Fill out a simple adoption application form online or in-person.</p>
+      </div>
+      <div class="process-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+      <div class="process-step">
+        <div class="step-num">3</div>
+        <h3>Meet & Greet</h3>
+        <p>Visit the shelter to meet your chosen pet and see if you're a match.</p>
+      </div>
+      <div class="process-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+      <div class="process-step">
+        <div class="step-num">4</div>
+        <h3>Take Home</h3>
+        <p>Complete the adoption paperwork and welcome your new family member!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Partner Shelters -->
+  <section class="shelters-section">
+    <h2 class="section-heading">Partner Shelters & Rescues</h2>
+    <div class="shelters-grid">
+      <div class="shelter-card">
+        <i class="fa-solid fa-house-heart"></i>
+        <h3>Happy Paws Shelter</h3>
+        <p>42 Oak Street, Downtown</p>
+        <p><i class="fa-solid fa-phone"></i> +1 (555) 200-3000</p>
+        <a href="#" class="clinic-btn primary" style="margin-top:12px;display:inline-block;">Visit Shelter</a>
+      </div>
+      <div class="shelter-card">
+        <i class="fa-solid fa-house-heart"></i>
+        <h3>Second Chance Animal Rescue</h3>
+        <p>10 Hope Lane, Westside</p>
+        <p><i class="fa-solid fa-phone"></i> +1 (555) 200-4000</p>
+        <a href="#" class="clinic-btn primary" style="margin-top:12px;display:inline-block;">Visit Shelter</a>
+      </div>
+      <div class="shelter-card">
+        <i class="fa-solid fa-house-heart"></i>
+        <h3>Furever Homes Foundation</h3>
+        <p>77 Shelter Road, Northpark</p>
+        <p><i class="fa-solid fa-phone"></i> +1 (555) 200-5000</p>
+        <a href="#" class="clinic-btn primary" style="margin-top:12px;display:inline-block;">Visit Shelter</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Adoption Interest Modal -->
+  <div class="modal-overlay" id="adopt-modal" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-icon" style="color:#e0b06d;"><i class="fa-solid fa-heart"></i></div>
+      <h2>Interested in Adopting <span id="adopt-pet-name"></span>?</h2>
+      <p>Contact the shelter directly or fill out our interest form and we'll connect you.</p>
+      <div class="form-group" style="margin:16px 0 0;">
+        <input type="text" id="adopt-your-name" placeholder="Your Name">
+      </div>
+      <div class="form-group" style="margin:12px 0 0;">
+        <input type="email" id="adopt-your-email" placeholder="Your Email">
+      </div>
+      <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:nowrap;align-items:center;width:100%;">
+        <button class="modal-btn" style="flex:1;white-space:nowrap;" onclick="submitAdoptInterest()">Send Interest</button>
+        <button class="back-shop-btn" style="flex:1;white-space:nowrap;margin:0;" onclick="document.getElementById('adopt-modal').style.display='none'">Cancel</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="footer-placeholder"></div>
+
+<script src="components.js"></script>
+<script>
+  const petsData = [
+    { name: "Buddy", type: "dog", breed: "Golden Retriever", age: 2, ageGroup: "adult", shelter: "Happy Paws Shelter", vaccinated: true, neutered: true, description: "Friendly, energetic and great with kids. Loves fetch and cuddles!", emoji: "🐕", color: "#e0b06d" },
+    { name: "Luna", type: "cat", breed: "Domestic Shorthair", age: 1, ageGroup: "young", shelter: "Second Chance Animal Rescue", vaccinated: true, neutered: true, description: "Playful and affectionate. Perfect for apartment living.", emoji: "🐈", color: "#9bb4c8" },
+    { name: "Max", type: "dog", breed: "Labrador Mix", age: 4, ageGroup: "adult", shelter: "Furever Homes Foundation", vaccinated: true, neutered: false, description: "Calm and well-trained. Ideal companion for long walks.", emoji: "🐶", color: "#b0c0a0" },
+    { name: "Coco", type: "rabbit", breed: "Holland Lop", age: 1, ageGroup: "young", shelter: "Happy Paws Shelter", vaccinated: false, neutered: false, description: "Sweet and gentle rabbit who loves vegetables and gentle pets.", emoji: "🐰", color: "#d4a0a0" },
+    { name: "Sunny", type: "bird", breed: "Parakeet", age: 2, ageGroup: "adult", shelter: "Second Chance Animal Rescue", vaccinated: false, neutered: false, description: "Talkative and colorful! Brings joy to any home.", emoji: "🐦", color: "#ffd700" },
+    { name: "Bella", type: "cat", breed: "Persian", age: 8, ageGroup: "senior", shelter: "Furever Homes Foundation", vaccinated: true, neutered: true, description: "Gentle senior lady who loves quiet homes and warm laps.", emoji: "😺", color: "#c8a0c8" },
+    { name: "Rocky", type: "dog", breed: "German Shepherd Mix", age: 3, ageGroup: "adult", shelter: "Happy Paws Shelter", vaccinated: true, neutered: true, description: "Intelligent, loyal and protective. Loves outdoor activities.", emoji: "🐕‍🦺", color: "#a0a0c8" },
+    { name: "Tweety", type: "bird", breed: "Canary", age: 1, ageGroup: "young", shelter: "Happy Paws Shelter", vaccinated: false, neutered: false, description: "Singing star! Fills your home with beautiful melody.", emoji: "🐤", color: "#ffe066" },
+  ];
+
+  function renderPets(data) {
+    const grid = document.getElementById('adoption-grid');
+    const noPets = document.getElementById('no-pets');
+    if (data.length === 0) { grid.innerHTML=''; noPets.style.display='flex'; return; }
+    noPets.style.display = 'none';
+    grid.innerHTML = data.map((p, i) => `
+      <div class="adoption-card" style="animation-delay:${i*0.08}s">
+        <div class="pet-emoji-avatar" style="background:${p.color}20;border:2px solid ${p.color}40;">${p.emoji}</div>
+        <div class="pet-type-badge">${p.type.charAt(0).toUpperCase()+p.type.slice(1)}</div>
+        <h3>${p.name}</h3>
+        <p class="pet-breed">${p.breed}</p>
+        <p class="pet-age"><i class="fa-solid fa-cake-candles"></i> ${p.age} year${p.age !== 1 ? 's' : ''} old</p>
+        <p class="pet-shelter"><i class="fa-solid fa-house-heart"></i> ${p.shelter}</p>
+        <p class="pet-desc">${p.description}</p>
+        <div class="pet-tags">
+          ${p.vaccinated ? '<span class="pet-tag vaccinated"><i class="fa-solid fa-syringe"></i> Vaccinated</span>' : ''}
+          ${p.neutered ? '<span class="pet-tag neutered"><i class="fa-solid fa-check-circle"></i> Neutered</span>' : ''}
+        </div>
+        <button class="clinic-btn primary" style="width:100%;margin-top:14px;" onclick="openAdoptModal('${p.name}')">
+          <i class="fa-solid fa-heart"></i> I Want to Adopt
+        </button>
+      </div>`).join('');
+  }
+
+  function filterPets() {
+    const query = document.getElementById('pet-search').value.toLowerCase();
+    const type = document.getElementById('pet-type-filter').value;
+    const ageGroup = document.getElementById('pet-age-filter').value;
+    const filtered = petsData.filter(p =>
+      (p.name.toLowerCase().includes(query) || p.breed.toLowerCase().includes(query) || p.shelter.toLowerCase().includes(query)) &&
+      (type === 'all' || p.type === type) &&
+      (ageGroup === 'all' || p.ageGroup === ageGroup)
+    );
+    renderPets(filtered);
+  }
+
+  function openAdoptModal(name) {
+    document.getElementById('adopt-pet-name').textContent = name;
+    document.getElementById('adopt-modal').style.display = 'flex';
+  }
+
+  function submitAdoptInterest() {
+    const name = document.getElementById('adopt-your-name').value.trim();
+    const email = document.getElementById('adopt-your-email').value.trim();
+    if (!name || !email) { alert('Please enter your name and email.'); return; }
+    document.getElementById('adopt-modal').style.display = 'none';
+    // Show success toast
+    const toast = document.createElement('div');
+    toast.className = 'auth-toast show success';
+    toast.textContent = '🐾 Your adoption interest has been submitted! We\'ll be in touch soon.';
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3500);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => renderPets(petsData));
+</script>
+</body>
+</html>

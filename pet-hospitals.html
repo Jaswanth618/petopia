@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pet Hospitals – Petopia</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pages.css">
+  <style>
+    #gmap { width:100%; height:480px; border-radius:20px; overflow:hidden; border:2px solid #f0e6d2; }
+    .map-section { padding: 40px 80px; background:#fdf9f5; }
+    .map-section h2 { font-size:1.6rem; color:#3a2c1a; margin-bottom:20px; }
+    .map-controls { display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap; }
+    .map-control-btn {
+      padding:10px 20px; border-radius:10px; border:1.5px solid #e0b06d;
+      background:#fff; color:#bfa16c; font-weight:600; cursor:pointer; font-size:0.9rem;
+      display:flex; align-items:center; gap:8px; transition:all 0.2s;
+    }
+    .map-control-btn:hover, .map-control-btn.active { background:#e0b06d; color:#fff; }
+    .map-fallback {
+      background: linear-gradient(135deg, #1a1207, #3a2c1a);
+      border-radius:20px; min-height:480px;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      color:#bfa16c; text-align:center; padding:40px; position:relative; overflow:hidden;
+    }
+    .map-fallback i { font-size:4rem; color:#ffd700; margin-bottom:16px; }
+    .map-fallback h3 { font-size:1.5rem; color:#ffd700; margin-bottom:10px; }
+    .map-fallback p { color:#bfa16c; margin-bottom:20px; max-width:400px; }
+    .map-pin { position:absolute; color:#e0b06d; font-size:1.8rem; animation:pinBounce 2s ease-in-out infinite; }
+    @keyframes pinBounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+    .hospital-search-bar { display:flex; gap:12px; margin-bottom:28px; flex-wrap:wrap; }
+    .hospital-search-input {
+      flex:1; min-width:240px; display:flex; align-items:center;
+      background:#f9f6ef; border:1px solid #f0e6d2; border-radius:10px;
+      padding:0 16px; gap:10px;
+    }
+    .hospital-search-input i { color:#bfa16c; }
+    .hospital-search-input input {
+      border:none; background:transparent; outline:none; padding:14px 0; font-size:0.95rem; width:100%;
+    }
+    /* API-powered cards */
+    .api-loading {
+      text-align:center; padding:60px; color:#bfa16c;
+    }
+    .api-loading i { font-size:2.5rem; animation: spin 1s linear infinite; margin-bottom:12px; display:block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .api-note {
+      background:#fff8ee; border:1px solid #f0ddb0; border-radius:12px;
+      padding:14px 20px; margin-bottom:20px; font-size:0.88rem; color:#8a6830;
+      display:flex; gap:10px; align-items:center;
+    }
+  </style>
+</head>
+<body>
+<div id="header-placeholder"></div>
+<main class="page-main">
+  <div class="page-banner page-banner--hospital">
+    <h1><i class="fa-solid fa-hospital"></i> Pet Hospitals Nearby</h1>
+    <p>Full-service pet hospitals with advanced medical care and emergency support</p>
+  </div>
+
+  <div class="emergency-alert">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <div>
+      <strong>Pet Emergency?</strong> Call our 24/7 emergency helpline:
+      <a href="tel:+15559112222" class="emerg-phone">+1 (555) 911-2222</a>
+    </div>
+  </div>
+
+  <section class="stats-strip stats-strip--dark">
+    <div class="stat-item"><span class="stat-num">12</span><span class="stat-label">Full-Service Hospitals</span></div>
+    <div class="stat-item"><span class="stat-num">200+</span><span class="stat-label">Medical Staff</span></div>
+    <div class="stat-item"><span class="stat-num">ICU</span><span class="stat-label">Pet Intensive Care</span></div>
+    <div class="stat-item"><span class="stat-num">OR</span><span class="stat-label">Surgical Suites</span></div>
+  </section>
+
+  <!-- MAP SECTION -->
+  <section class="map-section">
+    <h2><i class="fa-solid fa-map-location-dot" style="color:#e0b06d;margin-right:10px;"></i> Hospitals on the Map</h2>
+    <div class="map-controls">
+      <button class="map-control-btn active" id="btn-locate" onclick="initMapWithLocation()">
+        <i class="fa-solid fa-location-crosshairs"></i> Use My Location
+      </button>
+      <button class="map-control-btn" onclick="searchNearbyType('veterinary_care')">
+        <i class="fa-solid fa-hospital"></i> Find Nearby
+      </button>
+      <button class="map-control-btn" onclick="searchNearbyType('emergency_veterinarian')">
+        <i class="fa-solid fa-truck-medical"></i> Emergency Only
+      </button>
+    </div>
+    <div id="gmap">
+      <div class="map-fallback" id="map-fallback">
+        <div class="map-pin" style="top:25%;left:38%"><i class="fa-solid fa-location-pin"></i></div>
+        <div class="map-pin" style="top:50%;left:58%;animation-delay:0.5s"><i class="fa-solid fa-location-pin"></i></div>
+        <div class="map-pin" style="top:68%;left:28%;animation-delay:1s"><i class="fa-solid fa-location-pin"></i></div>
+        <div class="map-pin" style="top:18%;left:68%;animation-delay:1.5s"><i class="fa-solid fa-location-pin"></i></div>
+        <i class="fa-solid fa-map-location-dot" style="position:relative;z-index:2;"></i>
+        <h3 style="position:relative;z-index:2;">Interactive Map</h3>
+        <p style="position:relative;z-index:2;">Click "Use My Location" to find pet hospitals near you, or browse the list below.</p>
+        <button class="location-btn" style="position:relative;z-index:2;" onclick="initMapWithLocation()">
+          <i class="fa-solid fa-location-crosshairs"></i> Enable Location
+        </button>
+      </div>
+    </div>
+    <p id="map-status" style="font-size:0.85rem;color:#bfa16c;margin-top:10px;text-align:center;"></p>
+  </section>
+
+  <!-- HOSPITAL LIST -->
+  <section class="hospitals-section" style="padding:40px 80px;">
+    <div class="hospital-search-bar">
+      <div class="hospital-search-input">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="hospital-search" placeholder="Search by name, specialty, or location..." oninput="filterHospitals()">
+      </div>
+      <select id="hospital-filter" onchange="filterHospitals()" style="padding:12px 16px;border-radius:10px;border:1px solid #f0e6d2;background:#f9f6ef;font-size:0.9rem;outline:none;color:#3a2c1a;cursor:pointer;">
+        <option value="all">All Hospitals</option>
+        <option value="open">Open Now</option>
+        <option value="rated">Highly Rated (4+)</option>
+      </select>
+    </div>
+    <div class="api-note">
+      <i class="fa-solid fa-circle-info"></i>
+      <span>Hospital cards are generated from Google Places API based on your real location. Allow location access for accurate results.</span>
+    </div>
+    <h2 class="section-heading" style="padding-left:0;">Hospitals Near You</h2>
+    <div id="hospital-list">
+      <div class="api-loading">
+        <i class="fa-solid fa-spinner"></i>
+        <p>Allow location access to find real pet hospitals near you...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FACILITIES -->
+  <section class="facilities-section">
+    <h2 class="section-heading">Hospital Facilities</h2>
+    <div class="facilities-grid">
+      <div class="facility-item"><i class="fa-solid fa-bed-pulse"></i><h4>ICU &amp; Critical Care</h4><p>Intensive monitoring and care for critically ill pets.</p></div>
+      <div class="facility-item"><i class="fa-solid fa-microscope"></i><h4>In-House Laboratory</h4><p>Fast on-site blood work, urinalysis, and pathology.</p></div>
+      <div class="facility-item"><i class="fa-solid fa-x-ray"></i><h4>Digital Radiology</h4><p>High-resolution X-rays and MRI for accurate diagnosis.</p></div>
+      <div class="facility-item"><i class="fa-solid fa-scalpel"></i><h4>Surgical Suites</h4><p>Sterile operating rooms for soft tissue and orthopedic surgeries.</p></div>
+      <div class="facility-item"><i class="fa-solid fa-pills"></i><h4>In-House Pharmacy</h4><p>Complete medications and prescription management on-site.</p></div>
+      <div class="facility-item"><i class="fa-solid fa-heart-pulse"></i><h4>Cardiology</h4><p>Echocardiograms and cardiac monitoring by heart specialists.</p></div>
+    </div>
+  </section>
+</main>
+<div id="footer-placeholder"></div>
+
+<script src="components.js"></script>
+<script>
+  let map = null;
+  let placesService = null;
+  let allPlaces = [];
+  let markers = [];
+  let infoWindow = null;
+  let userLat = null, userLng = null;
+  let currentSearchType = 'veterinary_care';
+
+  /* ---- Google Maps init (called by API callback) ---- */
+  window.initGoogleMap = function() {
+    const defaultLat = 40.7580, defaultLng = -73.9855;
+    map = new google.maps.Map(document.getElementById('gmap'), {
+      center: { lat: defaultLat, lng: defaultLng },
+      zoom: 13,
+      styles: [
+        { featureType:'poi', elementType:'labels', stylers:[{visibility:'off'}] },
+        { featureType:'water', elementType:'geometry', stylers:[{color:'#e0f3ff'}] }
+      ]
+    });
+    infoWindow = new google.maps.InfoWindow();
+    placesService = new google.maps.places.PlacesService(map);
+    initMapWithLocation();
+  };
+
+  function initMapWithLocation() {
+    const status = document.getElementById('map-status');
+    status.textContent = 'Requesting location...';
+    if (!navigator.geolocation) {
+      status.textContent = 'Geolocation not supported. Showing default location.';
+      doSearch(40.7580, -73.9855);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        userLat = pos.coords.latitude;
+        userLng = pos.coords.longitude;
+        status.textContent = '✓ Location found. Showing pet hospitals near you.';
+        if (map) map.setCenter({ lat: userLat, lng: userLng });
+        doSearch(userLat, userLng);
+      },
+      err => {
+        status.textContent = 'Location denied. Showing default area results.';
+        doSearch(40.7580, -73.9855);
+      }
+    );
+  }
+
+  function searchNearbyType(type) {
+    currentSearchType = type;
+    const lat = userLat || 40.7580;
+    const lng = userLng || -73.9855;
+    doSearch(lat, lng);
+  }
+
+  function doSearch(lat, lng) {
+    if (!placesService) {
+      // Maps not loaded yet — render fallback data
+      renderFallbackHospitals();
+      return;
+    }
+    document.getElementById('hospital-list').innerHTML = '<div class="api-loading"><i class="fa-solid fa-spinner"></i><p>Finding pet hospitals near you...</p></div>';
+    clearMarkers();
+    const request = {
+      location: new google.maps.LatLng(lat, lng),
+      radius: 10000,
+      keyword: 'veterinary hospital pet hospital animal hospital',
+      type: ['veterinary_care']
+    };
+    placesService.nearbySearch(request, (results, status) => {
+      if (status === google.maps.places.PlacesServiceStatus.OK && results.length > 0) {
+        allPlaces = results;
+        renderHospitals(allPlaces);
+        addMarkers(allPlaces);
+      } else {
+        document.getElementById('hospital-list').innerHTML = '<div class="no-results"><i class="fa-solid fa-hospital"></i><p>No hospitals found nearby. Try a different location.</p></div>';
+      }
+    });
+  }
+
+  function renderHospitals(places) {
+    if (!places || places.length === 0) {
+      document.getElementById('hospital-list').innerHTML = '<div class="no-results"><i class="fa-solid fa-hospital"></i><p>No hospitals match your search.</p></div>';
+      return;
+    }
+    document.getElementById('hospital-list').innerHTML = places.map((p, i) => {
+      const rating = p.rating ? p.rating.toFixed(1) : 'N/A';
+      const ratingStars = p.rating ? '★'.repeat(Math.floor(p.rating)) + '☆'.repeat(5 - Math.floor(p.rating)) : '';
+      const reviews = p.user_ratings_total ? `(${p.user_ratings_total})` : '';
+      const openNow = p.opening_hours?.open_now;
+      const openStatus = openNow === true ? '<span style="color:#27ae60;font-weight:600;"><i class="fa-solid fa-circle" style="font-size:0.5rem;vertical-align:middle;"></i> Open Now</span>'
+        : openNow === false ? '<span style="color:#e74c3c;font-weight:600;">Closed</span>'
+        : '<span style="color:#aaa;">Hours N/A</span>';
+      const types = (p.types || []).filter(t => !['point_of_interest','establishment','health'].includes(t))
+        .slice(0,3).map(t => t.replace(/_/g,' '));
+      const mapsLink = `https://www.google.com/maps/place/?q=place_id:${p.place_id}`;
+      return `
+        <div class="hospital-card" style="animation-delay:${i*0.08}s;margin-bottom:24px;" id="hcard-${i}">
+          <div class="hospital-card-header">
+            <div class="hospital-card-icon ${openNow ? 'emergency-icon' : ''}">
+              <i class="fa-solid fa-hospital"></i>
+            </div>
+            <div class="hospital-card-title">
+              <h3>${p.name}</h3>
+              <div class="hospital-tags">
+                ${openNow ? '<span class="tag tag-emergency"><i class="fa-solid fa-circle-dot"></i> Open Now</span>' : ''}
+              </div>
+            </div>
+          </div>
+          <div class="hospital-rating">${ratingStars}<span>${rating} ${reviews}</span></div>
+          <div class="clinic-info">
+            <p><i class="fa-solid fa-location-dot"></i> ${p.vicinity || 'Address not available'}</p>
+            <p><i class="fa-solid fa-clock"></i> ${openStatus}</p>
+          </div>
+          ${types.length ? `<div class="specialty-chips">${types.map(t=>`<span class="specialty-chip">${t}</span>`).join('')}</div>` : ''}
+          <div class="clinic-actions">
+            <a href="${mapsLink}" target="_blank" class="clinic-btn primary"><i class="fa-solid fa-map-pin"></i> View on Map</a>
+            <button class="clinic-btn secondary" onclick="focusMarker(${i})"><i class="fa-solid fa-crosshairs"></i> Show on Map</button>
+            <a href="doctor-availability.html" class="clinic-btn secondary"><i class="fa-solid fa-calendar"></i> Book</a>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function addMarkers(places) {
+    clearMarkers();
+    places.forEach((p, i) => {
+      const marker = new google.maps.Marker({
+        position: p.geometry.location,
+        map: map,
+        title: p.name,
+        icon: {
+          url: 'https://maps.google.com/mapfiles/ms/icons/red-dot.png',
+          scaledSize: new google.maps.Size(36, 36)
+        }
+      });
+      marker.addListener('click', () => {
+        infoWindow.setContent(`
+          <div style="max-width:220px;font-family:sans-serif;">
+            <strong style="color:#3a2c1a;">${p.name}</strong><br>
+            <span style="color:#888;font-size:0.82rem;">${p.vicinity || ''}</span><br>
+            ${p.rating ? `<span style="color:#e0b06d;">★ ${p.rating}</span>` : ''}
+            ${p.opening_hours?.open_now !== undefined ? `<span style="color:${p.opening_hours.open_now?'#27ae60':'#e74c3c'};margin-left:8px;">${p.opening_hours.open_now?'Open':'Closed'}</span>` : ''}
+          </div>`);
+        infoWindow.open(map, marker);
+        document.getElementById(`hcard-${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+      markers.push(marker);
+    });
+  }
+
+  function clearMarkers() {
+    markers.forEach(m => m.setMap(null));
+    markers = [];
+  }
+
+  function focusMarker(idx) {
+    if (!map || !markers[idx]) return;
+    map.setCenter(markers[idx].getPosition());
+    map.setZoom(16);
+    google.maps.event.trigger(markers[idx], 'click');
+  }
+
+  function filterHospitals() {
+    const q = document.getElementById('hospital-search').value.toLowerCase();
+    const filter = document.getElementById('hospital-filter').value;
+    const filtered = allPlaces.filter(p => {
+      const name = (p.name || '').toLowerCase();
+      const addr = (p.vicinity || '').toLowerCase();
+      const matchText = name.includes(q) || addr.includes(q);
+      const matchFilter = filter === 'all'
+        || (filter === 'open' && p.opening_hours?.open_now === true)
+        || (filter === 'rated' && p.rating >= 4);
+      return matchText && matchFilter;
+    });
+    renderHospitals(filtered);
+  }
+
+  /* Fallback when API not loaded */
+  function renderFallbackHospitals() {
+    const fallbackData = [
+      { name:"Metro Pet Hospital", address:"500 Medical Plaza, Downtown", rating:4.9, reviews:682, open:true, types:["Surgery","Oncology"] },
+      { name:"Sunrise Animal Hospital", address:"22 Health Drive, Northpark", rating:4.7, reviews:415, open:true, types:["Cardiology","Neurology"] },
+      { name:"Greenfield Pet Medical Center", address:"10 Wellness Way, Eastside", rating:4.6, reviews:287, open:false, types:["Dentistry"] },
+      { name:"BlueCross Advanced Veterinary Hospital", address:"88 College Blvd", rating:4.8, reviews:520, open:true, types:["Surgery","Rehab"] },
+    ];
+    document.getElementById('hospital-list').innerHTML = fallbackData.map((h,i) => `
+      <div class="hospital-card" style="animation-delay:${i*0.1}s;margin-bottom:24px;">
+        <div class="hospital-card-header">
+          <div class="hospital-card-icon ${h.open?'emergency-icon':''}"><i class="fa-solid fa-hospital"></i></div>
+          <div class="hospital-card-title">
+            <h3>${h.name}</h3>
+            <div class="hospital-tags">
+              ${h.open ? '<span class="tag tag-emergency"><i class="fa-solid fa-circle-dot"></i> Open Now</span>' : ''}
+            </div>
+          </div>
+        </div>
+        <div class="hospital-rating">${'★'.repeat(Math.floor(h.rating))}${'☆'.repeat(5-Math.floor(h.rating))}<span>${h.rating} (${h.reviews})</span></div>
+        <div class="clinic-info">
+          <p><i class="fa-solid fa-location-dot"></i> ${h.address}</p>
+        </div>
+        <div class="specialty-chips">${h.types.map(t=>`<span class="specialty-chip">${t}</span>`).join('')}</div>
+        <div class="clinic-actions">
+          <a href="https://www.google.com/maps/search/${encodeURIComponent(h.name)}" target="_blank" class="clinic-btn primary"><i class="fa-solid fa-map-pin"></i> View on Map</a>
+          <a href="doctor-availability.html" class="clinic-btn secondary"><i class="fa-solid fa-calendar"></i> Book</a>
+        </div>
+      </div>`).join('');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // Try to load Google Maps with real API
+    // To enable, replace YOUR_API_KEY with your actual key
+    const API_KEY = 'YOUR_GOOGLE_MAPS_API_KEY';
+    if (API_KEY !== 'YOUR_GOOGLE_MAPS_API_KEY') {
+      const script = document.createElement('script');
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${API_KEY}&libraries=places&callback=initGoogleMap`;
+      script.async = true;
+      script.defer = true;
+      document.head.appendChild(script);
+    } else {
+      // No API key: show OSM map + fallback cards
+      navigator.geolocation?.getCurrentPosition(pos => {
+        const { latitude: lat, longitude: lng } = pos.coords;
+        document.getElementById('gmap').innerHTML = `<iframe width="100%" height="480"
+          src="https://www.openstreetmap.org/export/embed.html?bbox=${lng-0.05},${lat-0.05},${lng+0.05},${lat+0.05}&layer=mapnik&marker=${lat},${lng}"
+          style="border:0;border-radius:20px;" allowfullscreen loading="lazy"></iframe>`;
+        document.getElementById('map-status').textContent = '✓ Showing your area on OpenStreetMap. Add a Google Maps API key for real hospital data.';
+        renderFallbackHospitals();
+      }, () => {
+        document.getElementById('gmap').innerHTML = `<iframe width="100%" height="480"
+          src="https://www.openstreetmap.org/export/embed.html?bbox=-74.03,40.73,-73.94,40.78&layer=mapnik"
+          style="border:0;border-radius:20px;" allowfullscreen loading="lazy"></iframe>`;
+        renderFallbackHospitals();
+      });
+    }
+  });
+</script>
+</body>
+</html>

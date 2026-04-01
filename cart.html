@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart – Petopia</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+
+<div id="header-placeholder"></div>
+
+<main class="cart-split-bg">
+  <div class="page-banner">
+    <h1><i class="fa-solid fa-cart-shopping"></i> Your Cart</h1>
+    <p>Review and manage your selected items</p>
+  </div>
+
+  <div class="cart-split-container">
+    <!-- Left: Cart Items -->
+    <div class="cart-left">
+      <h2 class="cart-title">Cart Items</h2>
+      <div class="cart-list" id="cart-list"></div>
+
+      <div class="cart-actions">
+        <button class="back-shop-btn" onclick="window.location.href='index.html'">
+          <span class="arrow-left">&#8592;</span> Continue Shopping
+        </button>
+        <button class="clear-cart-btn" id="clear-cart-btn">
+          <i class="fa-solid fa-trash"></i> Clear Cart
+        </button>
+      </div>
+
+      <div class="cart-subtotal-row">
+        <span class="cart-subtotal-label">Subtotal:</span>
+        <span class="grand-total" id="cart-total">$0.00</span>
+      </div>
+    </div>
+
+    <!-- Right: Order Summary -->
+    <div class="cart-right">
+      <div class="checkout-panel">
+        <h2 class="checkout-title">Order Summary</h2>
+
+        <div class="order-summary-lines" id="order-summary-lines"></div>
+
+        <div style="border-top:1px solid rgba(255,215,0,0.3);padding-top:16px;margin-top:8px;">
+          <div style="display:flex;justify-content:space-between;color:#ffd700;font-size:1rem;margin-bottom:8px;">
+            <span>Subtotal</span><span id="summary-subtotal">$0.00</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;color:#fff;font-size:0.95rem;margin-bottom:8px;">
+            <span>Shipping</span><span style="color:#7dffb3;">FREE</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;color:#fff;font-size:0.95rem;margin-bottom:16px;">
+            <span>Tax (8%)</span><span id="summary-tax">$0.00</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;color:#ffd700;font-size:1.3rem;font-weight:900;border-top:1px solid rgba(255,215,0,0.4);padding-top:12px;">
+            <span>Total</span><span id="summary-total">$0.00</span>
+          </div>
+        </div>
+
+        <button class="checkout-btn" onclick="window.location.href='checkout.html'">
+          Proceed to Checkout <i class="fa-solid fa-arrow-right"></i>
+        </button>
+
+        <div style="margin-top:16px;text-align:center;">
+          <img src="https://img.icons8.com/color/48/visa.png" alt="Visa" style="height:22px;margin:0 4px;opacity:.8">
+          <img src="https://img.icons8.com/color/48/mastercard.png" alt="Mastercard" style="height:22px;margin:0 4px;opacity:.8">
+          <img src="https://img.icons8.com/color/48/paypal.png" alt="PayPal" style="height:22px;margin:0 4px;opacity:.8">
+          <p style="color:#aaa;font-size:0.75rem;margin-top:8px;"><i class="fa-solid fa-lock"></i> Secure 256-bit SSL Checkout</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="footer-placeholder"></div>
+
+<script src="components.js"></script>
+<script>
+  // renderCart is called by components.js injectLayout after header injection
+  // AND also on DOMContentLoaded with delay to handle both paths
+  function renderCart() {
+    const cart = getCart();
+    const cartList = document.getElementById('cart-list');
+    const cartTotal = document.getElementById('cart-total');
+    const summarySubtotal = document.getElementById('summary-subtotal');
+    const summaryTax = document.getElementById('summary-tax');
+    const summaryTotal = document.getElementById('summary-total');
+    const summaryLines = document.getElementById('order-summary-lines');
+
+    if (!cartList) return;
+
+    if (cart.length === 0) {
+      cartList.innerHTML = `
+        <div class="empty-cart">
+          <i class="fa-solid fa-cart-shopping" style="font-size:4rem;color:#e0b06d;margin-bottom:20px;"></i>
+          <h3>Your cart is empty</h3>
+          <p>Looks like you haven't added anything yet.</p>
+          <button class="back-shop-btn" onclick="window.location.href='index.html'" style="margin-top:20px;">
+            Start Shopping
+          </button>
+        </div>`;
+      if (cartTotal) cartTotal.textContent = '$0.00';
+      if (summarySubtotal) summarySubtotal.textContent = '$0.00';
+      if (summaryTax) summaryTax.textContent = '$0.00';
+      if (summaryTotal) summaryTotal.textContent = '$0.00';
+      if (summaryLines) summaryLines.innerHTML = '';
+      return;
+    }
+
+    let total = 0;
+    cartList.innerHTML = '';
+    let summaryHTML = '';
+
+    cart.forEach((item, index) => {
+      const itemTotal = item.price * item.quantity;
+      total += itemTotal;
+      summaryHTML += `
+        <div style="display:flex;justify-content:space-between;color:#ccc;font-size:0.9rem;margin-bottom:8px;align-items:center;">
+          <span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:8px;">${item.name} ×${item.quantity}</span>
+          <span style="color:#ffd700;font-weight:700;white-space:nowrap;">$${itemTotal.toFixed(2)}</span>
+        </div>`;
+
+      const el = document.createElement('div');
+      el.className = 'cart-item';
+      el.style.animationDelay = `${index * 0.08}s`;
+      el.innerHTML = `
+        <img class="cart-item-img" src="${item.img || 'images/food1.png'}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/70x70?text=Item'">
+        <div class="cart-item-details">
+          <h3>${item.name}</h3>
+          ${item.variant ? `<p class="cart-item-variant">${item.variant}</p>` : ''}
+          <p class="cart-item-price">$${item.price.toFixed(2)} each</p>
+          <div class="cart-qty-controls">
+            <button class="qty-btn" onclick="changeQty(${index}, -1)" aria-label="Decrease">−</button>
+            <span class="cart-qty">${item.quantity}</span>
+            <button class="qty-btn" onclick="changeQty(${index}, 1)" aria-label="Increase">+</button>
+            <span class="cart-item-total">= $${itemTotal.toFixed(2)}</span>
+          </div>
+        </div>
+        <button class="remove-btn" onclick="removeItem(${index})" aria-label="Remove item">
+          <i class="fa-solid fa-xmark"></i>
+        </button>`;
+      cartList.appendChild(el);
+    });
+
+    const tax = total * 0.08;
+    const grandTotal = total + tax;
+    if (cartTotal) cartTotal.textContent = `$${total.toFixed(2)}`;
+    if (summarySubtotal) summarySubtotal.textContent = `$${total.toFixed(2)}`;
+    if (summaryTax) summaryTax.textContent = `$${tax.toFixed(2)}`;
+    if (summaryTotal) summaryTotal.textContent = `$${grandTotal.toFixed(2)}`;
+    if (summaryLines) summaryLines.innerHTML = summaryHTML;
+  }
+
+  function changeQty(index, delta) {
+    let cart = getCart();
+    cart[index].quantity += delta;
+    if (cart[index].quantity <= 0) cart.splice(index, 1);
+    saveCart(cart);
+    updateCartCount();
+    renderCart();
+  }
+
+  function removeItem(index) {
+    let cart = getCart();
+    cart.splice(index, 1);
+    saveCart(cart);
+    updateCartCount();
+    renderCart();
+  }
+
+  document.getElementById('clear-cart-btn')?.addEventListener('click', () => {
+    if (confirm('Clear all items from your cart?')) {
+      saveCart([]);
+      updateCartCount();
+      renderCart();
+    }
+  });
+
+  // Fire renderCart after full DOM + component injection
+  document.addEventListener('DOMContentLoaded', () => {
+    // Wait for injectLayout (components.js DOMContentLoaded) to complete
+    setTimeout(renderCart, 150);
+  });
+</script>
+</body>
+</html>

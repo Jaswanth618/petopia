@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wishlist – Petopia</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<div id="header-placeholder"></div>
+<main class="page-main">
+  <div class="page-banner">
+    <h1><i class="fa-solid fa-heart"></i> My Wishlist</h1>
+    <p>Your saved items are waiting for you</p>
+  </div>
+  <section class="clinics-section">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:0 80px;margin-bottom:24px;">
+      <h2 class="section-heading" style="padding:0;margin:0;">Saved Items</h2>
+      <button class="back-shop-btn" onclick="if(confirm('Clear wishlist?')){saveWishlist([]);updateWishlistCount();renderWishlist();}">
+        <i class="fa-solid fa-trash"></i> Clear All
+      </button>
+    </div>
+    <div class="wishlist-grid" id="wishlist-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:28px;padding:0 80px;"></div>
+    <div id="empty-wishlist" style="display:none;text-align:center;padding:80px 20px;color:#aaa;">
+      <i class="fa-regular fa-heart" style="font-size:4rem;color:#e0b06d;opacity:0.4;display:block;margin-bottom:20px;"></i>
+      <h3 style="font-size:1.5rem;color:#3a2c1a;margin-bottom:10px;">Your wishlist is empty</h3>
+      <p>Browse our products and save your favourites!</p>
+      <button class="clinic-btn primary" style="margin-top:24px;" onclick="window.location.href='index.html'">
+        <i class="fa-solid fa-shopping-bag"></i> Start Shopping
+      </button>
+    </div>
+  </section>
+</main>
+<div id="footer-placeholder"></div>
+<script src="components.js"></script>
+<script>
+function renderWishlist() {
+  const list = getWishlist();
+  const grid = document.getElementById('wishlist-grid');
+  const empty = document.getElementById('empty-wishlist');
+  if (list.length === 0) { grid.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display = 'none';
+  grid.innerHTML = list.map((item, i) => `
+    <div class="clinic-card" style="animation-delay:${i*0.08}s;text-align:center;">
+      <img src="${item.img||'images/food1.png'}" alt="${item.name}" style="width:100%;height:160px;object-fit:contain;border-radius:12px;margin-bottom:14px;background:#f9f6ef;" onerror="this.src='images/food1.png'">
+      <h3 style="font-size:1.05rem;color:#3a2c1a;margin-bottom:6px;">${item.name}</h3>
+      ${item.variant ? `<p style="font-size:0.82rem;color:#bfa16c;margin-bottom:4px;">${item.variant}</p>` : ''}
+      <p style="font-size:1.2rem;font-weight:800;color:#e0b06d;margin:8px 0;">${'$'+item.price.toFixed(2)}</p>
+      <div style="display:flex;gap:10px;margin-top:12px;">
+        <button class="clinic-btn primary" style="flex:1;" onclick="moveToCart(${i})">
+          <i class="fa-solid fa-cart-plus"></i> Add to Cart
+        </button>
+        <button class="clinic-btn secondary" onclick="removeFromWishlist(${i})" style="padding:9px 14px;">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>`).join('');
+}
+
+function moveToCart(idx) {
+  const list = getWishlist();
+  const item = list[idx];
+  addToCart(item);
+  list.splice(idx, 1);
+  saveWishlist(list);
+  updateWishlistCount();
+  renderWishlist();
+}
+
+function removeFromWishlist(idx) {
+  const list = getWishlist();
+  list.splice(idx, 1);
+  saveWishlist(list);
+  updateWishlistCount();
+  renderWishlist();
+}
+
+document.addEventListener('DOMContentLoaded', () => setTimeout(renderWishlist, 50));
+</script>
+</body>
+</html>

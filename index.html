@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Petopia</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pages.css">
+  <script src="index.js" defer></script>
+</head>
+<body>
+
+<header class="main-header">
+  <div class="header-top">
+    <div class="logo-section">
+      <a href="index.html"><img src="images/logo1.jpeg" alt="Petopia Logo" class="logo"></a>
+    </div>
+    <div class="search-section" style="position:relative;">
+      <div class="search-box">
+        <input type="text" id="global-search" placeholder="Search For More Than 10,000 Products" oninput="handleGlobalSearch(this.value)" onkeydown="if(event.key==='Enter')triggerSearch()">
+        <i class="fa-solid fa-magnifying-glass search-icon" onclick="triggerSearch()"></i>
+      </div>
+      <div class="search-dropdown" id="search-dropdown" style="display:none;"></div>
+    </div>
+    <div class="header-extra">
+      <span class="tagline">Care • Love • Happiness for Pets</span>
+      <button class="login-btn" onclick="window.location.href='login.html'">
+        <i class="fa-regular fa-user"></i> Login
+      </button>
+    </div>
+  </div>
+  <nav class="header-nav">
+    <div class="category-dropdown">
+      Shop by Category <span class="dropdown-arrow">&#9660;</span>
+      <ul class="category-menu">
+        <li onclick="document.getElementById('food-section').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-bowl-food"></i> Food</li>
+        <li onclick="document.getElementById('toys-section').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-paw"></i> Toys</li>
+        <li onclick="document.getElementById('clothing-section').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-shirt"></i> Clothes</li>
+        <li onclick="document.getElementById('medication-section').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-capsules"></i> Medication</li>
+      </ul>
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li class="pages-dropdown">
+        Pages <span class="dropdown-arrow">&#9660;</span>
+        <ul class="pages-menu">
+          <li><a href="vet-clinics.html"><i class="fa-solid fa-house-medical"></i> Vet Clinics</a></li>
+          <li><a href="pet-hospitals.html"><i class="fa-solid fa-hospital"></i> Pet Hospitals Nearby</a></li>
+          <li><a href="doctor-availability.html"><i class="fa-solid fa-user-doctor"></i> Doctors Availability</a></li>
+          <li><a href="adoption.html"><i class="fa-solid fa-heart"></i> Pet Adoption</a></li>
+          <li><a href="wishlist.html"><i class="fa-solid fa-heart-circle-plus"></i> Wishlist</a></li>
+          <li><a href="cart.html"><i class="fa-solid fa-cart-shopping"></i> Cart</a></li>
+          <li><a href="checkout.html"><i class="fa-solid fa-credit-card"></i> Checkout</a></li>
+          <li><a href="login.html"><i class="fa-solid fa-user"></i> Login / Signup</a></li>
+        </ul>
+      </li>
+      <li><a href="#products">Shop</a></li>
+      <li><a href="#blog-section">Blog</a></li>
+      <li><a href="#contact-section">Contact</a></li>
+    </ul>
+    <div class="nav-icons">
+      <i class="fa-regular fa-bell icon"></i>
+      <div style="position:relative;display:inline-flex;align-items:center;">
+        <i class="fa-regular fa-heart icon" onclick="window.location.href='wishlist.html'" style="cursor:pointer"></i>
+        <span class="wishlist-count" style="display:none;">0</span>
+      </div>
+      <div style="position:relative;display:inline-flex;align-items:center;">
+        <i class="fa-solid fa-cart-shopping icon cart-icon" style="cursor:pointer"></i>
+        <span class="cart-count" style="display:none;">0</span>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-slider">
+    <div class="hero-slide bg-slide bg1">
+      <div class="overlay"></div>
+      <div class="hero-center-text">
+        <h1>Welcome to Petopia</h1>
+        <p>Your One-Stop Shop for All Your Pet's Needs</p>
+      </div>
+    </div>
+    <div class="hero-slide">
+      <div class="hero-container">
+        <div class="hero-image">
+          <div class="circle-bg"></div>
+          <img src="images/dog.png" alt="Pet">
+        </div>
+        <div class="hero-content">
+          <span class="offer-text">SAVE 10 - 20% OFF</span>
+          <h1>Best Destination <br> For <span>Your Pets</span></h1>
+          <p>Discover a world of pet products and services</p>
+          <button class="shop-btn" onclick="document.getElementById('clothing-section').scrollIntoView({behavior:'smooth'})">Shop Now →</button>
+        </div>
+      </div>
+    </div>
+    <div class="hero-slide bg-slide bg3">
+      <div class="overlay"></div>
+      <div class="hero-center-text text2">
+        <h1>Healthy &amp; Happy Pets</h1>
+        <p>Trusted Care, Food &amp; Services</p>
+        <button class="slide3-btn" onclick="window.location.href='pet-hospitals.html'">Discover →</button>
+      </div>
+    </div>
+    <div class="hero-slide bg-slide bg1">
+      <div class="overlay"></div>
+      <div class="hero-center-text">
+        <h1>Welcome to Petopia</h1>
+        <p>Your One-Stop Shop for All Your Pet's Needs</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORY ICONS -->
+<section class="category-icons" id="products">
+  <div class="category-item" onclick="document.getElementById('food-section').scrollIntoView({behavior:'smooth'})">
+    <img src="images/food.png" alt="Foodies"><p>Foodies</p>
+  </div>
+  <div class="category-item" onclick="document.getElementById('clothing-section').scrollIntoView({behavior:'smooth'})">
+    <img src="images/clothes.png" alt="Clothes"><p>Clothes</p>
+  </div>
+  <div class="category-item" onclick="document.getElementById('toys-section').scrollIntoView({behavior:'smooth'})">
+    <img src="images/toys.png" alt="Toys"><p>Toys</p>
+  </div>
+  <div class="category-item" onclick="document.getElementById('medication-section').scrollIntoView({behavior:'smooth'})">
+    <img src="images/medication.png" alt="Medication"><p>Medication</p>
+  </div>
+</section>
+
+<!-- PET CLOTHING SECTION -->
+<section class="products" id="clothing-section">
+  <div class="products-header">
+    <h2>Pet Clothing</h2>
+    <ul class="product-filters" id="clothing-filters">
+      <li class="active" data-filter="all" data-grid="clothing-grid">ALL</li>
+      <li data-filter="cat" data-grid="clothing-grid">CAT</li>
+      <li data-filter="dog" data-grid="clothing-grid">DOG</li>
+      <li data-filter="bird" data-grid="clothing-grid">BIRD</li>
+    </ul>
+    <button class="shop-now-btn" onclick="document.getElementById('clothing-section').scrollIntoView({behavior:'smooth'})">SHOP NOW →</button>
+  </div>
+    <div class="product-grid" id="clothing-grid">
+    <div class="product-card dog">
+      <div class="product-img">
+        <span class="badge new">New</span>
+        <img src="images/food1.png" alt="Dog Sweater">
+      </div>
+      <div class="product-card-body">
+        <h3>Cozy Winter Sweater</h3>
+        <div class="rating">★★★★★ <span>5.0</span></div>
+        <p class="price">$18.00</p>
+        <div class="card-actions">
+          <button class="add-cart">ADD TO CART</button>
+          <button class="wishlist-btn" data-name="Cozy Winter Sweater" data-price="18" data-img="images/food1.png" data-variant="Color: Blue" title="Add to Wishlist"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="product-card dog">
+      <div class="product-img">
+        <span class="badge new">New</span>
+        <img src="images/item2.jpg" alt="Dog Sweater Red">
+      </div>
+      <div class="product-card-body">
+        <h3>Cozy Winter Sweater</h3>
+        <div class="rating">★★★★★ <span>5.0</span></div>
+        <p class="price">$18.00</p>
+        <div class="card-actions">
+          <button class="add-cart">ADD TO CART</button>
+          <button class="wishlist-btn" data-name="Cozy Winter Sweater Red" data-price="18" data-img="images/item2.jpg" data-variant="Color: Red" title="Add to Wishlist"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="product-card cat">
+      <div class="product-img">
+        <span class="badge new">New</span>
+        <img src="images/item7.jpg" alt="Cat Hoodie">
+      </div>
+      <div class="product-card-body">
+        <h3>Grey Hoodie</h3>
+        <div class="rating">★★★★★ <span>5.0</span></div>
+        <p class="price">$18.00</p>
+        <div class="card-actions">
+          <button class="add-cart">ADD TO CART</button>
+          <button class="wishlist-btn" data-name="Grey Hoodie" data-price="18" data-img="images/item7.jpg" data-variant="Size: Medium" title="Add to Wishlist"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="product-card dog">
+      <div class="product-img">
+        <span class="badge" style="border:1px solid #e0b06d;color:#c8973c;">-10%</span>
+        <img src="images/item3.png" alt="Dog Jacket">
+      </div>
+      <div class="product-card-body">
+        <h3>Dog Rain Jacket</h3>
+        <div class="rating">★★★★★ <span>5.0</span></div>
+        <p class="price">$22.00</p>
+        <div class="card-actions">
+          <button class="add-cart">ADD TO CART</button>
+          <button class="wishlist-btn" data-name="Dog Rain Jacket" data-price="22" data-img="images/item3.png" data-variant="Color: Yellow" title="Add to Wishlist"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PET FOODIES SECTION -->
+<section class="products" id="food-section">
+  <div class="products-header">
+    <h2>Pet Foodies</h2>
+    <ul class="product-filters" id="food-filters">
+      <li class="active" data-filter="all" data-grid="food-grid">ALL</li>
+      <li data-filter="cat" data-grid="food-grid">CAT</li>
+      <li data-filter="dog" data-grid="food-grid">DOG</li>
+      <li data-filter="bird" data-grid="food-grid">BIRD</li>
+    </ul>
+    <button class="shop-now-btn" onclick="document.getElementById('food-section').scrollIntoView({behavior:'smooth'})">SHOP NOW →</button>
+  </div>
+    <div class="product-grid" id="food-grid">
+    <div class="product-card dog">
+      <div class="product-img">
+        <span class="badge new">New</span>
+        <img src="images/item9.jpg" alt="Dog Food">
+      </div>
+      <div class="product-card-body">
+        <h3>Premium Dog Food</h3>
+        <div class="rating">★★★★★ <span>5.0</span></div>
+        <p class="price">$24.99</p>
+        <div class="card-actions">
+          <button class="add-cart">ADD TO CART</button>
+          <button class="wishlist-btn" data-name="Premium Dog Food" data-price="24.99" data-img="images/item9.jpg" data-variant="Size: 5kg" title="Add to Wishlist"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="product-card cat">
+      <div class="product-img">
+        <span class="badge new">New</span>
+        <img src="images/item10.jpg" alt="Cat Food">
+      </div>
+      <div class="product-card-body">
+        <h3>Cat Kibble Delight</h3>
+        <div class="rating">★★★★★ <span>5.0</span></div>
+        <p class="price">$19.99</p>
+        <div class="card-actions">
+          <button class="add-cart">ADD TO CART</button>
+          <button class="wishlist-btn" data-name="Cat Kibble Delight" data-price="19.99" data-img="images/item10.jpg" data-variant="Flavor: Tuna" title="Add to Wishlist"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="product-card bird">
+      <div class="product-img">
+        <img src="images/item11.jpg" alt="Bird Food">
+      </div>
+      <div class="product-card-body">
+        <h3>Bird Seed Mix</h3>
+        <div class="rating">★★★★☆ <span>4.8</span></div>
+        <p class="price">$12.99</p>
+        <div class="card-actions">
+          <button class="add-cart">ADD TO CART</button>
+          <button class="wishlist-btn" data-name="Bird Seed Mix" data-price="12.99" data-img="images/item11.jpg" data-variant="Weight: 1kg" title="Add to Wishlist"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="product-card dog">
+      <div class="product-img">
+        <span class="badge sold">Sold</span>
+        <img src="images/item12.jpg" alt="Dog Treats">
+      </div>
+      <div class="product-card-body">
+        <h3>Gourmet Dog Treats</h3>
+        <div class="rating">★★★★★ <span>5.0</span></div>
+        <p class="price">$16.99</p>
+        <div class="card-actions">
+          <button class="add-cart">ADD TO CART</button>
+          <button class="wishlist-btn" data-name="Gourmet Dog Treats" data-price="16.99" data-img="images/item12.jpg" data-variant="Flavor: Beef" title="Add to Wishlist"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLEARANCE SALE -->
+<section class="sale-ad">
+  <div class="sale-text">
+    <span class="offer-text">UPTO 40% OFF</span>
+    <h2>Clearance <br> Sale !!!</h2>
+    <button class="shop-now-btn" onclick="document.getElementById('clothing-section').scrollIntoView({behavior:'smooth'})">Shop Now →</button>
+  </div>
+  <div class="sale-img">
+    <div class="circle-bg-ad"></div>
+    <img src="images/sale.png" alt="Sale">
+  </div>
+</section>
+
+<!-- TESTIMONIAL SLIDER -->
+<section class="testimonial-section">
+  <div class="testimonial-inner">
+    <div class="testimonial-quote-icon">&#8220;</div>
+    <div class="testimonial-content">
+      <div class="testimonial-slides">
+        <div class="testimonial-slide active">
+          <p class="testimonial-text">At the core of our practice is the idea that cities are the incubators of our greatest achievements, and the best hope for a sustainable future.</p>
+          <span class="testimonial-author">- Joshima Lin</span>
+        </div>
+        <div class="testimonial-slide">
+          <p class="testimonial-text">Petopia transformed how I care for my pets. The quality of products and the warmth of the team is something I've never experienced anywhere else.</p>
+          <span class="testimonial-author">- Sarah Mitchell</span>
+        </div>
+        <div class="testimonial-slide">
+          <p class="testimonial-text">My furry friends are happier and healthier than ever. I trust Petopia for all their needs — from food to vet care. Absolutely wonderful service.</p>
+          <span class="testimonial-author">- David Chen</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="testimonial-dots">
+    <span class="t-dot active" onclick="goToSlide(0)"></span>
+    <span class="t-dot" onclick="goToSlide(1)"></span>
+    <span class="t-dot" onclick="goToSlide(2)"></span>
+  </div>
+</section>
+
+<!-- PET MEDICATION SECTION -->
+<section class="products" id="medication-section">
+  <div class="products-header">
+    <h2>Pet Medications</h2>
+    <ul class="product-filters">
+      <li class="active" data-filter="all" data-grid="medication-grid">ALL</li>
+      <li data-filter="dog" data-grid="medication-grid">DOG</li>
+      <li data-filter="cat" data-grid="medication-grid">CAT</li>
+    </ul>
+    <button class="shop-now-btn" onclick="document.getElementById('medication-section').scrollIntoView({behavior:'smooth'})">SHOP NOW →</button>
+  </div>
+  <div class="product-grid" id="medication-grid">
+    <div class="product-card dog">
+      <div class="product-img">
+        <span class="badge new">New</span>
+        <img src="images/item3.png" alt="Flea Treatment">
+      </div>
+      <div class="product-card-body">
+        <h3>Flea &amp; Tick Treatment</h3>
+        <div class="rating">★★★★★ <span>4.9</span></div>
+        <p class="price">$34.99</p>
+        <div class="card-actions">
+          <button class="add-cart">ADD TO CART</button>
+          <button class="wishlist-btn" data-name="Flea &amp; Tick Treatment" data-price="34.99" data-img="images/item3.png" data-variant="For: Dogs" title="Add to Wishlist"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="product-card dog">
+      <div class="product-img">
+        <span class="badge new">New</span>
+        <img src="images/item5.jpg" alt="Vitamin Supplement">
+      </div>
+      <div class="product-card-body">
+        <h3>Vitamin Supplement</h3>
+        <div class="rating">★★★★☆ <span>4.7</span></div>
+        <p class="price">$22.99</p>
+        <div class="card-actions">
+          <button class="add-cart">ADD TO CART</button>
+          <button class="wishlist-btn" data-name="Vitamin Supplement" data-price="22.99" data-img="images/item5.jpg" data-variant="For: All Pets" title="Add to Wishlist"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="product-card dog">
+      <div class="product-img">
+        <img src="images/item8.jpg" alt="Deworming Tablets">
+      </div>
+      <div class="product-card-body">
+        <h3>Deworming Tablets</h3>
+        <div class="rating">★★★★★ <span>4.8</span></div>
+        <p class="price">$15.99</p>
+        <div class="card-actions">
+          <button class="add-cart">ADD TO CART</button>
+          <button class="wishlist-btn" data-name="Deworming Tablets" data-price="15.99" data-img="images/item8.jpg" data-variant="Pack: 6 tablets" title="Add to Wishlist"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="product-card cat">
+      <div class="product-img">
+        <span class="badge" style="border:1px solid #27ae60;color:#27ae60;font-size:0.72rem;">Vet Approved</span>
+        <img src="images/item10.jpg" alt="Joint Care">
+      </div>
+      <div class="product-card-body">
+        <h3>Joint Care Supplement</h3>
+        <div class="rating">★★★★★ <span>5.0</span></div>
+        <p class="price">$28.99</p>
+        <div class="card-actions">
+          <button class="add-cart">ADD TO CART</button>
+          <button class="wishlist-btn" data-name="Joint Care Supplement" data-price="28.99" data-img="images/item10.jpg" data-variant="For: Cats &amp; Dogs" title="Add to Wishlist"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PET TOYS SECTION -->
+<section class="products" id="toys-section">
+  <div class="products-header">
+    <h2>Pet Toys</h2>
+    <ul class="product-filters" id="toys-filters">
+      <li class="active" data-filter="all" data-grid="toys-grid">ALL</li>
+      <li data-filter="dog" data-grid="toys-grid">DOG</li>
+      <li data-filter="cat" data-grid="toys-grid">CAT</li>
+      <li data-filter="bird" data-grid="toys-grid">BIRD</li>
+    </ul>
+    <button class="shop-now-btn" onclick="document.getElementById('toys-section').scrollIntoView({behavior:'smooth'})">SHOP NOW →</button>
+  </div>
+  <div class="product-grid" id="toys-grid">
+    <div class="product-card dog">
+      <div class="product-img">
+        <img src="images/item3.png" alt="Chew Toy">
+      </div>
+      <div class="product-card-body">
+        <h3>Chew Toy Rope</h3>
+        <div class="rating">★★★★★ <span>5.0</span></div>
+        <p class="price">$9.99</p>
+        <div class="card-actions">
+          <button class="add-cart">ADD TO CART</button>
+          <button class="wishlist-btn" data-name="Chew Toy Rope" data-price="9.99" data-img="images/item3.png" data-variant="Color: Multicolor" title="Add to Wishlist"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="product-card cat">
+      <div class="product-img">
+        <img src="images/item5.jpg" alt="Cat Toy">
+      </div>
+      <div class="product-card-body">
+        <h3>Squeaky Ball</h3>
+        <div class="rating">★★★★★ <span>5.0</span></div>
+        <p class="price">$7.99</p>
+        <div class="card-actions">
+          <button class="add-cart">ADD TO CART</button>
+          <button class="wishlist-btn" data-name="Squeaky Ball" data-price="7.99" data-img="images/item5.jpg" data-variant="Color: Orange" title="Add to Wishlist"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="product-card bird">
+      <div class="product-img">
+        <img src="images/item8.jpg" alt="Bird Toy">
+      </div>
+      <div class="product-card-body">
+        <h3>Bird Swing Perch</h3>
+        <div class="rating">★★★★☆ <span>4.7</span></div>
+        <p class="price">$11.99</p>
+        <div class="card-actions">
+          <button class="add-cart">ADD TO CART</button>
+          <button class="wishlist-btn" data-name="Bird Swing Perch" data-price="11.99" data-img="images/item8.jpg" data-variant="Size: Small" title="Add to Wishlist"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="product-card dog">
+      <div class="product-img">
+        <span class="badge new">New</span>
+        <img src="images/item9.jpg" alt="Interactive Toy">
+      </div>
+      <div class="product-card-body">
+        <h3>Interactive Puzzle Toy</h3>
+        <div class="rating">★★★★★ <span>5.0</span></div>
+        <p class="price">$14.99</p>
+        <div class="card-actions">
+          <button class="add-cart">ADD TO CART</button>
+          <button class="wishlist-btn" data-name="Interactive Puzzle Toy" data-price="14.99" data-img="images/item9.jpg" data-variant="Type: Puzzle" title="Add to Wishlist"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="product-card cat">
+      <div class="product-img">
+        <span class="badge" style="border:1px solid #e0b06d;color:#c8973c;">-15%</span>
+        <img src="images/item10.jpg" alt="Laser Pointer">
+      </div>
+      <div class="product-card-body">
+        <h3>Laser Pointer Set</h3>
+        <div class="rating">★★★★☆ <span>4.6</span></div>
+        <p class="price">$6.99</p>
+        <div class="card-actions">
+          <button class="add-cart">ADD TO CART</button>
+          <button class="wishlist-btn" data-name="Laser Pointer Set" data-price="6.99" data-img="images/item10.jpg" data-variant="Pack: 2" title="Add to Wishlist"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="product-card dog">
+      <div class="product-img">
+        <img src="images/item2.jpg" alt="Tug of War Rope">
+      </div>
+      <div class="product-card-body">
+        <h3>Tug of War Rope</h3>
+        <div class="rating">★★★★★ <span>4.9</span></div>
+        <p class="price">$12.99</p>
+        <div class="card-actions">
+          <button class="add-cart">ADD TO CART</button>
+          <button class="wishlist-btn" data-name="Tug of War Rope" data-price="12.99" data-img="images/item2.jpg" data-variant="Size: Large" title="Add to Wishlist"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BEST SELLING PRODUCTS SECTION -->
+<section class="products" id="bestsellers-section">
+  <div class="products-header">
+    <h2>Best Selling Products</h2>
+    <button class="shop-now-btn" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">SHOP NOW →</button>
+  </div>
+  <div class="product-grid" id="bestsellers-grid">
+    <div class="product-card dog">
+      <div class="product-img">
+        <img src="images/item3.png" alt="Chew Toy">
+      </div>
+      <div class="product-card-body">
+        <h3>Chew Toy Rope</h3>
+        <div class="rating">★★★★★ <span>5.0</span></div>
+        <p class="price">$9.99</p>
+        <div class="card-actions">
+          <button class="add-cart">ADD TO CART</button>
+          <button class="wishlist-btn" data-name="Chew Toy Rope" data-price="9.99" data-img="images/item3.png" data-variant="Color: Multicolor" title="Add to Wishlist"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="product-card cat">
+      <div class="product-img">
+        <img src="images/item5.jpg" alt="Cat Toy">
+      </div>
+      <div class="product-card-body">
+        <h3>Squeaky Ball</h3>
+        <div class="rating">★★★★★ <span>5.0</span></div>
+        <p class="price">$7.99</p>
+        <div class="card-actions">
+          <button class="add-cart">ADD TO CART</button>
+          <button class="wishlist-btn" data-name="Squeaky Ball" data-price="7.99" data-img="images/item5.jpg" data-variant="Color: Orange" title="Add to Wishlist"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="product-card bird">
+      <div class="product-img">
+        <img src="images/item8.jpg" alt="Bird Toy">
+      </div>
+      <div class="product-card-body">
+        <h3>Bird Swing Perch</h3>
+        <div class="rating">★★★★☆ <span>4.7</span></div>
+        <p class="price">$11.99</p>
+        <div class="card-actions">
+          <button class="add-cart">ADD TO CART</button>
+          <button class="wishlist-btn" data-name="Bird Swing Perch" data-price="11.99" data-img="images/item8.jpg" data-variant="Size: Small" title="Add to Wishlist"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="product-card dog">
+      <div class="product-img">
+        <img src="images/item9.jpg" alt="Interactive Toy">
+      </div>
+      <div class="product-card-body">
+        <h3>Interactive Puzzle Toy</h3>
+        <div class="rating">★★★★★ <span>5.0</span></div>
+        <p class="price">$14.99</p>
+        <div class="card-actions">
+          <button class="add-cart">ADD TO CART</button>
+          <button class="wishlist-btn" data-name="Interactive Puzzle Toy" data-price="14.99" data-img="images/item9.jpg" data-variant="Type: Puzzle" title="Add to Wishlist"><i class="fa-regular fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REGISTER / CONTACT SECTION -->
+<section class="contact-section" id="contact-section">
+  <div class="contact-content">
+    <h2>Get 20% OFF ON</h2>
+    <h2 class="highlight">First Purchase</h2>
+    <form class="contact-form" onsubmit="handleRegister(event)">
+      <input type="email" placeholder="Enter Your Email" id="reg-email" required>
+      <input type="password" placeholder="Create Password" id="reg-pwd">
+      <input type="password" placeholder="Repeat Password" id="reg-pwd2">
+      <input type="submit" value="REGISTER IT NOW →">
+    </form>
+  </div>
+  <div class="content-img">
+    <img src="images/paw.png" alt="Paw Image" class="paw-img-1">
+    <img src="images/paw.png" alt="Paw Image" class="paw-img-2">
+  </div>
+</section>
+
+<!-- LATEST BLOG SECTION - Redesigned -->
+<section class="blog-section-new" id="blog-section">
+  <div class="blog-header-new">
+    <h2 class="blog-title-new">Latest Blog Post</h2>
+    <button class="blog-read-all-new" onclick="alert('Blog page coming soon!')">READ ALL →</button>
+  </div>
+  <div class="blog-grid-new">
+    <div class="blog-card-new">
+      <div class="blog-img-wrap-new">
+        <div class="blog-date-badge"><span class="badge-day">20</span><span class="badge-month">Feb</span></div>
+        <img src="images/group1.jpg" alt="Blog 1">
+      </div>
+      <h3 class="blog-card-title-new">10 Reasons To Be Helpful Towards Any Animals</h3>
+      <p class="blog-card-desc-new">At the core of our practice is the idea that cities are the incubators of our greatest achievements, and the best hope for a sustainable future.</p>
+      <a href="#" class="blog-read-more-new">READ MORE</a>
+    </div>
+    <div class="blog-card-new">
+      <div class="blog-img-wrap-new">
+        <div class="blog-date-badge"><span class="badge-day">21</span><span class="badge-month">Feb</span></div>
+        <img src="images/group2.jpg" alt="Blog 2">
+      </div>
+      <h3 class="blog-card-title-new">How To Know Your Pet Is Hungry</h3>
+      <p class="blog-card-desc-new">At the core of our practice is the idea that cities are the incubators of our greatest achievements, and the best hope for a sustainable future.</p>
+      <a href="#" class="blog-read-more-new">READ MORE</a>
+    </div>
+    <div class="blog-card-new">
+      <div class="blog-img-wrap-new">
+        <div class="blog-date-badge"><span class="badge-day">22</span><span class="badge-month">Feb</span></div>
+        <img src="images/group3.jpg" alt="Blog 3">
+      </div>
+      <h3 class="blog-card-title-new">Best Home For Your Pets</h3>
+      <p class="blog-card-desc-new">At the core of our practice is the idea that cities are the incubators of our greatest achievements, and the best hope for a sustainable future.</p>
+      <a href="#" class="blog-read-more-new">READ MORE</a>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES SECTION -->
+<section class="features-section">
+  <div class="feature-item">
+    <div class="feature-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+    <h3>Free Delivery</h3>
+    <p>Get fast and free delivery on all pet essentials right to your doorstep.</p>
+  </div>
+  <div class="feature-item">
+    <div class="feature-icon"><i class="fa-solid fa-user-shield"></i></div>
+    <h3>100% Secure Payment</h3>
+    <p>Your payments are protected with secure and trusted payment gateways.</p>
+  </div>
+  <div class="feature-item">
+    <div class="feature-icon"><i class="fa-solid fa-tag"></i></div>
+    <h3>Daily Offer</h3>
+    <p>Enjoy exciting daily deals and discounts on food, toys, and accessories.</p>
+  </div>
+  <div class="feature-item">
+    <div class="feature-icon"><i class="fa-solid fa-award"></i></div>
+    <h3>Quality Guarantee</h3>
+    <p>We ensure premium quality products that are safe and trusted for your pets.</p>
+  </div>
+</section>
+
+<!-- GROUP IMAGES -->
+<section class="group-images">
+  <div class="images-group">
+    <img src="images/group1.jpg" alt="Group Image 1" class="group-img">
+    <img src="images/group2.jpg" alt="Group Image 2" class="group-img">
+    <img src="images/group3.jpg" alt="Group Image 3" class="group-img">
+    <img src="images/group4.jpg" alt="Group Image 4" class="group-img">
+    <img src="images/group5.jpg" alt="Group Image 5" class="group-img">
+    <img src="images/group6.jpg" alt="Group Image 6" class="group-img">
+  </div>
+</section>
+
+<!-- CONTACT SECTION -->
+<section class="contact-us-section" id="contact-section">
+  <div class="contact-us-inner">
+    <div class="contact-us-left">
+      <span class="contact-us-tag">Get In Touch</span>
+      <h2 class="contact-us-title">Contact <span>Us</span></h2>
+      <p class="contact-us-sub">Have a question, a suggestion, or need support? We'd love to hear from you. Fill out the form and we'll get back to you within 24 hours.</p>
+      <div class="contact-us-info">
+        <div class="contact-info-item">
+          <div class="contact-info-icon"><i class="fa-solid fa-location-dot"></i></div>
+          <div><strong>Our Location</strong><p>42 Pet Avenue, Animal City, NY 10001</p></div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-icon"><i class="fa-solid fa-phone"></i></div>
+          <div><strong>Phone Number</strong><p>+1 (555) 123-4567</p></div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-icon"><i class="fa-solid fa-envelope"></i></div>
+          <div><strong>Email Address</strong><p><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="751d1019191a350510011a051c145b161a18">[email&#160;protected]</a></p></div>
+        </div>
+      </div>
+    </div>
+    <div class="contact-us-right">
+      <div class="contact-us-form-card">
+        <div class="contact-form-row">
+          <div class="contact-form-group">
+            <label>Your Name</label>
+            <input type="text" id="contact-name" placeholder="John Doe">
+          </div>
+          <div class="contact-form-group">
+            <label>Email Address</label>
+            <input type="email" id="contact-email" placeholder="john@example.com">
+          </div>
+        </div>
+        <div class="contact-form-group" style="margin-top:16px;">
+          <label>Subject</label>
+          <input type="text" id="contact-subject" placeholder="How can we help?">
+        </div>
+        <div class="contact-form-group" style="margin-top:16px;">
+          <label>Message</label>
+          <textarea id="contact-message" rows="5" placeholder="Write your message here..."></textarea>
+        </div>
+        <button class="contact-submit-btn" onclick="submitContact()">
+          <i class="fa-solid fa-paper-plane"></i> Send Message
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-container">
+    <div class="footer-col">
+      <div class="footer-logo"><img src="images/logo1.jpeg" alt="Petopia Logo"></div>
+      <p>Subscribe to our newsletter to get updates about our grand offers.</p>
+      <div class="social-icons">
+        <i class="fa-brands fa-facebook-f"></i>
+        <i class="fa-brands fa-twitter"></i>
+        <i class="fa-brands fa-pinterest-p"></i>
+        <i class="fa-brands fa-instagram"></i>
+        <i class="fa-brands fa-youtube"></i>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h3>Quick Links</h3>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Offers</a></li>
+        <li><a href="#">Services</a></li>
+        <li><a href="#contact-section">Contact Us</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h3>Help Center</h3>
+      <ul>
+        <li><a href="#">FAQs</a></li>
+        <li><a href="#">Payment</a></li>
+        <li><a href="#">Returns &amp; Refunds</a></li>
+        <li><a href="checkout.html">Checkout</a></li>
+        <li><a href="#">Delivery Information</a></li>
+      </ul>
+    </div>
+    <div class="footer-col newsletter">
+      <h3>Our Newsletter</h3>
+      <p>Subscribe to our newsletter to get updates about our grand offers.</p>
+      <div class="newsletter-box">
+        <input type="email" placeholder="Enter Your Email Here">
+        <button><i class="fa-solid fa-paper-plane"></i></button>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 Petopia. All rights reserved. &mdash; A.JASWANTH KUMAR - 24BCE1372</p>
+  </div>
+</footer>
+
+<script src="components.js"></script>
+<script>
+// ---- Testimonial Slider (functions must be global for onclick attributes) ----
+let tIdx = 0;
+let tTimer = null;
+function goToSlide(idx) {
+  document.querySelectorAll('.testimonial-slide').forEach((s,i) => s.classList.toggle('active', i===idx));
+  document.querySelectorAll('.t-dot').forEach((d,i) => d.classList.toggle('active', i===idx));
+  tIdx = idx;
+  resetTTimer();
+}
+function nextSlide() {
+  tIdx = (tIdx + 1) % 3;
+  goToSlide(tIdx);
+}
+function resetTTimer() {
+  if (tTimer) clearInterval(tTimer);
+  tTimer = setInterval(nextSlide, 5000);
+}
+
+// ---- Contact Form (global for onclick) ----
+function submitContact() {
+  const name = document.getElementById('contact-name')?.value.trim();
+  const email = document.getElementById('contact-email')?.value.trim();
+  const msg = document.getElementById('contact-message')?.value.trim();
+  if (!name || !email || !msg) { showMiniToast('⚠️ Please fill in all required fields.'); return; }
+  showMiniToast('✅ Message sent! We\'ll get back to you soon.');
+  ['contact-name','contact-email','contact-subject','contact-message'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+}
+
+// ---- Register handler (global for onsubmit) ----
+function handleRegister(e) {
+  e.preventDefault();
+  window.location.href = 'login.html';
+}
+
+// ---- Init wishlist button states ----
+function initWishlistStates() {
+  document.querySelectorAll('.wishlist-btn').forEach(btn => {
+    const name = btn.dataset.name || '';
+    if (name && isInWishlist(name)) {
+      btn.classList.add('active');
+      const icon = btn.querySelector('i');
+      if (icon) icon.className = 'fa-solid fa-heart';
+    }
+  });
+}
+
+// ---- All DOM-dependent logic inside DOMContentLoaded ----
+document.addEventListener('DOMContentLoaded', () => {
+
+  // Filter tabs
+  document.querySelectorAll('.product-filters li').forEach(li => {
+    li.addEventListener('click', function() {
+      const gridId = this.dataset.grid;
+      const grid = document.getElementById(gridId);
+      if (!grid) return;
+      this.closest('.product-filters').querySelectorAll('li').forEach(f => f.classList.remove('active'));
+      this.classList.add('active');
+      const cat = this.dataset.filter;
+      grid.querySelectorAll('.product-card').forEach(card => {
+        card.style.display = (cat === 'all' || card.classList.contains(cat)) ? 'block' : 'none';
+      });
+    });
+  });
+
+  // Add to cart + wishlist via event delegation on product grids
+  document.querySelectorAll('.product-grid').forEach(grid => {
+    grid.addEventListener('click', function(e) {
+      const addBtn = e.target.closest('.add-cart');
+      const wishBtn = e.target.closest('.wishlist-btn');
+      if (addBtn) {
+        const card = addBtn.closest('.product-card');
+        const name = card.querySelector('h3').textContent.trim();
+        const price = parseFloat(card.querySelector('.price').textContent.replace('$',''));
+        const img = card.querySelector('img').src;
+        const variant = card.querySelector('.wishlist-btn')?.dataset.variant || '';
+        addToCart({ name, price, img, variant });
+        addBtn.classList.add('added');
+        setTimeout(() => addBtn.classList.remove('added'), 700);
+      }
+      if (wishBtn) {
+        const name = wishBtn.dataset.name || '';
+        const price = parseFloat(wishBtn.dataset.price || 0);
+        const img = wishBtn.dataset.img || '';
+        const variant = wishBtn.dataset.variant || '';
+        const added = addToWishlist({ name, price, img, variant });
+        const icon = wishBtn.querySelector('i');
+        if (added) {
+          wishBtn.classList.add('active');
+          icon.className = 'fa-solid fa-heart';
+        } else {
+          wishBtn.classList.remove('active');
+          icon.className = 'fa-regular fa-heart';
+        }
+      }
+    });
+  });
+
+  // Cart icon click (header is already in static HTML on index.html)
+  document.querySelector('.cart-icon')?.addEventListener('click', () => window.location.href='cart.html');
+
+  // Testimonial slider
+  resetTTimer();
+  const ts = document.querySelector('.testimonial-section');
+  if (ts) {
+    ts.addEventListener('mouseenter', () => { if(tTimer) clearInterval(tTimer); });
+    ts.addEventListener('mouseleave', resetTTimer);
+  }
+
+  // Counts & wishlist states
+  updateCartCount();
+  updateWishlistCount();
+  initWishlistStates();
+});
+</script>
+</body>
+</html>

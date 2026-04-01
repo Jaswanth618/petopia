@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veterinary Clinics – Petopia</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pages.css">
+  <style>
+    .api-loading { text-align:center; padding:60px; color:#bfa16c; }
+    .api-loading i { font-size:2.5rem; animation: spin 1s linear infinite; margin-bottom:12px; display:block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .api-note {
+      background:#fff8ee; border:1px solid #f0ddb0; border-radius:12px;
+      padding:14px 20px; margin:0 80px 20px; font-size:0.88rem; color:#8a6830;
+      display:flex; gap:10px; align-items:center;
+    }
+    .location-status {
+      text-align:center; padding:12px; font-size:0.88rem; color:#bfa16c;
+      background:#fdf9f5; border-bottom:1px solid #f0e6d2;
+    }
+    .open-status-open { color:#27ae60; font-weight:600; }
+    .open-status-closed { color:#e74c3c; font-weight:600; }
+  </style>
+</head>
+<body>
+
+<div id="header-placeholder"></div>
+
+<main class="page-main">
+  <div class="page-banner">
+    <h1><i class="fa-solid fa-house-medical"></i> Veterinary Clinics</h1>
+    <p>Find trusted veterinary clinics near you for expert pet care</p>
+  </div>
+
+  <div class="location-status" id="location-status">
+    <i class="fa-solid fa-location-dot"></i> Detecting your location to find nearby clinics...
+  </div>
+
+  <!-- Search & Filter Bar -->
+  <section class="clinic-search-bar">
+    <div class="clinic-search-inner">
+      <div class="clinic-search-input">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="clinic-search" placeholder="Search clinics by name or location..." oninput="filterClinics()">
+      </div>
+      <div class="clinic-filter-group">
+        <select id="clinic-open-filter" onchange="filterClinics()">
+          <option value="all">All Status</option>
+          <option value="open">Open Now</option>
+          <option value="closed">Closed</option>
+        </select>
+        <select id="clinic-rating-filter" onchange="filterClinics()">
+          <option value="0">Any Rating</option>
+          <option value="4">4+ Stars</option>
+          <option value="4.5">4.5+ Stars</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Banner -->
+  <section class="stats-strip">
+    <div class="stat-item"><span class="stat-num">48+</span><span class="stat-label">Partner Clinics</span></div>
+    <div class="stat-item"><span class="stat-num">120+</span><span class="stat-label">Licensed Vets</span></div>
+    <div class="stat-item"><span class="stat-num">24/7</span><span class="stat-label">Emergency Care</span></div>
+    <div class="stat-item"><span class="stat-num">50k+</span><span class="stat-label">Happy Pet Patients</span></div>
+  </section>
+
+  <!-- Clinics Grid -->
+  <section class="clinics-section">
+    <div class="api-note">
+      <i class="fa-solid fa-circle-info"></i>
+      <span>Clinic cards are powered by Google Places API and show real veterinary clinics near your location. Allow location access for best results.</span>
+    </div>
+    <h2 class="section-heading">Clinics Near You</h2>
+    <div class="clinics-grid" id="clinics-grid">
+      <div class="api-loading" style="grid-column:1/-1;">
+        <i class="fa-solid fa-spinner"></i>
+        <p>Fetching real nearby clinics...</p>
+      </div>
+    </div>
+    <div id="no-clinics" class="no-results" style="display:none;">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <p>No clinics match your search. Try different keywords.</p>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+  <section class="vet-services">
+    <h2 class="section-heading">Our Clinic Services</h2>
+    <div class="services-grid">
+      <div class="service-card"><div class="service-icon"><i class="fa-solid fa-syringe"></i></div><h3>Vaccinations</h3><p>Keep your pets protected with our comprehensive vaccination programs.</p></div>
+      <div class="service-card"><div class="service-icon"><i class="fa-solid fa-stethoscope"></i></div><h3>Health Checkups</h3><p>Routine wellness exams to catch health issues early and keep pets thriving.</p></div>
+      <div class="service-card"><div class="service-icon"><i class="fa-solid fa-tooth"></i></div><h3>Dental Care</h3><p>Professional teeth cleaning and dental treatment for a healthy smile.</p></div>
+      <div class="service-card"><div class="service-icon"><i class="fa-solid fa-scissors"></i></div><h3>Grooming</h3><p>Full grooming services including baths, trims, and nail care.</p></div>
+      <div class="service-card"><div class="service-icon"><i class="fa-solid fa-x-ray"></i></div><h3>Diagnostics</h3><p>Advanced lab tests, X-rays, and ultrasound for accurate diagnosis.</p></div>
+      <div class="service-card"><div class="service-icon"><i class="fa-solid fa-house-medical-circle-exclamation"></i></div><h3>Emergency Care</h3><p>Round-the-clock emergency services for critical pet health situations.</p></div>
+    </div>
+  </section>
+
+  <!-- Appointment CTA -->
+  <section class="appointment-cta">
+    <div class="cta-content">
+      <h2>Book a Clinic Appointment</h2>
+      <p>Schedule a visit at your nearest Petopia-partnered clinic in minutes.</p>
+      <a href="doctor-availability.html" class="cta-btn">Book Now <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+  </section>
+</main>
+
+<div id="footer-placeholder"></div>
+
+<script src="components.js"></script>
+<script>
+  let allClinics = [];
+  let placesService = null;
+
+  /* ---- Called by Google Maps API callback ---- */
+  window.initGoogleMap = function() {
+    // Dummy map for Places service (not displayed)
+    const dummyMap = new google.maps.Map(document.createElement('div'));
+    placesService = new google.maps.places.PlacesService(dummyMap);
+    fetchNearbyClinicsByGeo();
+  };
+
+  function fetchNearbyClinicsByGeo() {
+    const statusEl = document.getElementById('location-status');
+    if (!navigator.geolocation) {
+      statusEl.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> Geolocation not supported. Showing demo data.';
+      renderFallbackClinics();
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(pos => {
+      statusEl.innerHTML = `<i class="fa-solid fa-location-dot" style="color:#27ae60;"></i> Location found — showing real veterinary clinics near you.`;
+      fetchPlaces(pos.coords.latitude, pos.coords.longitude);
+    }, err => {
+      statusEl.innerHTML = '<i class="fa-solid fa-location-slash"></i> Location denied. Showing demo clinics.';
+      renderFallbackClinics();
+    });
+  }
+
+  function fetchPlaces(lat, lng) {
+    const request = {
+      location: new google.maps.LatLng(lat, lng),
+      radius: 8000,
+      keyword: 'veterinary clinic animal hospital pet clinic vet',
+      type: ['veterinary_care']
+    };
+    placesService.nearbySearch(request, (results, status) => {
+      if (status === google.maps.places.PlacesServiceStatus.OK && results.length > 0) {
+        allClinics = results;
+        renderClinics(allClinics);
+      } else {
+        renderFallbackClinics();
+        document.getElementById('location-status').innerHTML += ' <span style="color:#e0b06d;">(No results from API — showing demo data)</span>';
+      }
+    });
+  }
+
+  function renderClinics(places) {
+    const grid = document.getElementById('clinics-grid');
+    const noR = document.getElementById('no-clinics');
+    if (!places || places.length === 0) { grid.innerHTML=''; noR.style.display='flex'; return; }
+    noR.style.display='none';
+    grid.innerHTML = places.map((p, i) => {
+      const rating = p.rating ? p.rating.toFixed(1) : 'N/A';
+      const stars = p.rating ? '★'.repeat(Math.floor(p.rating)) + '☆'.repeat(5-Math.floor(p.rating)) : '☆☆☆☆☆';
+      const reviews = p.user_ratings_total ? `(${p.user_ratings_total})` : '';
+      const isOpen = p.opening_hours?.open_now;
+      const openLabel = isOpen === true ? `<span class="open-status-open"><i class="fa-solid fa-circle" style="font-size:0.55rem;vertical-align:middle;"></i> Open Now</span>`
+        : isOpen === false ? `<span class="open-status-closed">Closed</span>`
+        : `<span style="color:#aaa;">Hours N/A</span>`;
+      const types = (p.types||[]).filter(t=>!['point_of_interest','establishment','health','food'].includes(t)).slice(0,2).map(t=>t.replace(/_/g,' '));
+      const mapsLink = `https://www.google.com/maps/place/?q=place_id:${p.place_id}`;
+      const badge = isOpen ? 'Open Now' : (types[0]||'Clinic');
+      return `
+        <div class="clinic-card" style="animation-delay:${i*0.07}s;">
+          ${badge ? `<span class="clinic-badge ${isOpen?'':''}"><i class="fa-solid fa-${isOpen?'circle-dot':'house-medical'}"></i> ${badge}</span>` : ''}
+          <div class="clinic-header">
+            <div class="clinic-icon ${isOpen?'emergency-icon':''}">
+              <i class="fa-solid fa-house-medical"></i>
+            </div>
+            <div>
+              <h3>${p.name}</h3>
+              <span class="clinic-type-tag">${types[0]||'Veterinary'}</span>
+            </div>
+          </div>
+          <div class="clinic-rating">${stars}<span>${rating} ${reviews}</span></div>
+          <div class="clinic-info">
+            <p><i class="fa-solid fa-location-dot"></i> ${p.vicinity||'Address unavailable'}</p>
+            <p><i class="fa-solid fa-clock"></i> ${openLabel}</p>
+          </div>
+          <div class="clinic-actions">
+            <a href="doctor-availability.html" class="clinic-btn primary">Book Appointment</a>
+            <a href="${mapsLink}" target="_blank" class="clinic-btn secondary"><i class="fa-solid fa-map-pin"></i> Directions</a>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function filterClinics() {
+    const q = document.getElementById('clinic-search').value.toLowerCase();
+    const openFilter = document.getElementById('clinic-open-filter').value;
+    const minRating = parseFloat(document.getElementById('clinic-rating-filter').value);
+    if (allClinics.length > 0) {
+      const filtered = allClinics.filter(p => {
+        const name = (p.name||'').toLowerCase();
+        const addr = (p.vicinity||'').toLowerCase();
+        const isOpen = p.opening_hours?.open_now;
+        const matchText = name.includes(q)||addr.includes(q);
+        const matchOpen = openFilter==='all'||(openFilter==='open'&&isOpen===true)||(openFilter==='closed'&&isOpen===false);
+        const matchRating = (p.rating||0) >= minRating;
+        return matchText && matchOpen && matchRating;
+      });
+      renderClinics(filtered);
+    } else {
+      filterFallbackClinics(q, openFilter, minRating);
+    }
+  }
+
+  /* Fallback when no API key */
+  const fallbackData = [
+    { name:"Paws & Care Clinic", type:"general", rating:4.8, reviews:312, address:"42 Oak Street, Downtown", open:true },
+    { name:"Happy Tails Vet Center", type:"general", rating:4.6, reviews:218, address:"88 Maple Ave, Westside", open:true },
+    { name:"City Pet Emergency", type:"emergency", rating:4.9, reviews:504, address:"200 Central Blvd, Midtown", open:true },
+    { name:"Exotic Animal Specialists", type:"exotic", rating:4.7, reviews:97, address:"15 Garden Lane, Eastside", open:false },
+    { name:"Advanced Vet Specialists", type:"specialist", rating:4.5, reviews:145, address:"77 Clinic Row, Northpark", open:true },
+    { name:"Furry Friends Clinic", type:"general", rating:4.4, reviews:189, address:"30 Petal Drive, Suburbs", open:false },
+  ];
+
+  function renderFallbackClinics() {
+    allClinics = [];
+    document.getElementById('clinics-grid').innerHTML = fallbackData.map((c,i) => `
+      <div class="clinic-card" style="animation-delay:${i*0.07}s;">
+        <span class="clinic-badge ${c.type==='emergency'?'emergency':''}">
+          <i class="fa-solid fa-${c.type==='emergency'?'truck-medical':c.type==='exotic'?'dove':'house-medical'}"></i> ${c.type.charAt(0).toUpperCase()+c.type.slice(1)}
+        </span>
+        <div class="clinic-header">
+          <div class="clinic-icon ${c.type==='emergency'?'emergency-icon':''}">
+            <i class="fa-solid fa-${c.type==='emergency'?'truck-medical':c.type==='exotic'?'dove':'house-medical'}"></i>
+          </div>
+          <div>
+            <h3>${c.name}</h3>
+            <span class="clinic-type-tag">${c.type.charAt(0).toUpperCase()+c.type.slice(1)}</span>
+          </div>
+        </div>
+        <div class="clinic-rating">${'★'.repeat(Math.floor(c.rating))}${'☆'.repeat(5-Math.floor(c.rating))}<span>${c.rating} (${c.reviews})</span></div>
+        <div class="clinic-info">
+          <p><i class="fa-solid fa-location-dot"></i> ${c.address}</p>
+          <p><i class="fa-solid fa-clock"></i> <span class="${c.open?'open-status-open':'open-status-closed'}">${c.open?'Open Now':'Closed'}</span></p>
+        </div>
+        <div class="clinic-actions">
+          <a href="doctor-availability.html" class="clinic-btn primary">Book Appointment</a>
+          <a href="https://www.google.com/maps/search/${encodeURIComponent(c.name)}" target="_blank" class="clinic-btn secondary"><i class="fa-solid fa-map-pin"></i> Directions</a>
+        </div>
+      </div>`).join('');
+  }
+
+  function filterFallbackClinics(q, openFilter, minRating) {
+    const filtered = fallbackData.filter(c => {
+      const matchText = c.name.toLowerCase().includes(q)||c.address.toLowerCase().includes(q);
+      const matchOpen = openFilter==='all'||(openFilter==='open'&&c.open)||(openFilter==='closed'&&!c.open);
+      return matchText && matchOpen && c.rating>=minRating;
+    });
+    if (filtered.length===0) { document.getElementById('clinics-grid').innerHTML=''; document.getElementById('no-clinics').style.display='flex'; }
+    else { document.getElementById('no-clinics').style.display='none'; renderFallbackClinics(); }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const API_KEY = 'YOUR_GOOGLE_MAPS_API_KEY';
+    if (API_KEY !== 'YOUR_GOOGLE_MAPS_API_KEY') {
+      const script = document.createElement('script');
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${API_KEY}&libraries=places&callback=initGoogleMap`;
+      script.async = true;
+      script.defer = true;
+      document.head.appendChild(script);
+    } else {
+      document.getElementById('location-status').innerHTML = '<i class="fa-solid fa-circle-info"></i> Add a Google Maps API key to enable real clinic data. Showing demo clinics.';
+      renderFallbackClinics();
+    }
+  });
+</script>
+</body>
+</html>

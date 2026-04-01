@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Availability – Petopia</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body>
+
+<div id="header-placeholder"></div>
+
+<main class="page-main">
+  <div class="page-banner">
+    <h1><i class="fa-solid fa-user-doctor"></i> Doctor Availability</h1>
+    <p>Check availability and book an appointment with our expert veterinarians</p>
+  </div>
+
+  <!-- Filter Bar -->
+  <section class="clinic-search-bar">
+    <div class="clinic-search-inner">
+      <div class="clinic-search-input">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="doc-search" placeholder="Search by doctor name or specialty..." oninput="filterDoctors()">
+      </div>
+      <div class="clinic-filter-group">
+        <select id="doc-specialty-filter" onchange="filterDoctors()">
+          <option value="all">All Specialties</option>
+          <option value="General Practice">General Practice</option>
+          <option value="Surgery">Surgery</option>
+          <option value="Cardiology">Cardiology</option>
+          <option value="Dermatology">Dermatology</option>
+          <option value="Exotic Animals">Exotic Animals</option>
+          <option value="Oncology">Oncology</option>
+        </select>
+        <select id="doc-avail-filter" onchange="filterDoctors()">
+          <option value="all">All Availability</option>
+          <option value="available">Available Today</option>
+          <option value="tomorrow">Available Tomorrow</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Doctors Grid -->
+  <section class="clinics-section">
+    <h2 class="section-heading">Our Veterinary Team</h2>
+    <div class="doctors-grid" id="doctors-grid"></div>
+    <div id="no-doctors" class="no-results" style="display:none;">
+      <i class="fa-solid fa-user-doctor"></i>
+      <p>No doctors match your filters. Try adjusting your search.</p>
+    </div>
+  </section>
+
+  <!-- Booking Section -->
+  <section class="booking-section" id="booking-section" style="display:none;">
+    <div class="booking-card">
+      <h2 class="checkout-section-title"><i class="fa-solid fa-calendar-check"></i> Book Appointment with <span id="booking-doctor-name"></span></h2>
+      <div class="booking-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="book-name">Your Name *</label>
+            <input type="text" id="book-name" placeholder="John Doe">
+            <span class="field-error" id="err-book-name"></span>
+          </div>
+          <div class="form-group">
+            <label for="book-pet">Pet's Name *</label>
+            <input type="text" id="book-pet" placeholder="Max">
+            <span class="field-error" id="err-book-pet"></span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="book-phone">Phone Number *</label>
+            <input type="tel" id="book-phone" placeholder="+1 234 567 8900">
+            <span class="field-error" id="err-book-phone"></span>
+          </div>
+          <div class="form-group">
+            <label for="book-date">Preferred Date *</label>
+            <input type="date" id="book-date">
+            <span class="field-error" id="err-book-date"></span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="book-time">Preferred Time *</label>
+            <select id="book-time">
+              <option value="">Select Time Slot</option>
+              <option value="09:00">9:00 AM</option>
+              <option value="10:00">10:00 AM</option>
+              <option value="11:00">11:00 AM</option>
+              <option value="14:00">2:00 PM</option>
+              <option value="15:00">3:00 PM</option>
+              <option value="16:00">4:00 PM</option>
+            </select>
+            <span class="field-error" id="err-book-time"></span>
+          </div>
+          <div class="form-group">
+            <label for="book-pettype">Pet Type *</label>
+            <select id="book-pettype">
+              <option value="">Select Pet Type</option>
+              <option value="dog">Dog</option>
+              <option value="cat">Cat</option>
+              <option value="bird">Bird</option>
+              <option value="rabbit">Rabbit</option>
+              <option value="fish">Fish</option>
+              <option value="other">Other</option>
+            </select>
+            <span class="field-error" id="err-book-pettype"></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="book-reason">Reason for Visit</label>
+          <textarea id="book-reason" rows="3" placeholder="Describe your pet's symptoms or reason for visit..."></textarea>
+        </div>
+        <div class="booking-actions">
+          <button class="place-order-btn" onclick="submitBooking()">
+            <i class="fa-solid fa-calendar-check"></i> Confirm Appointment
+          </button>
+          <button class="back-shop-btn" onclick="closeBooking()">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Success Modal -->
+  <div class="modal-overlay" id="booking-success-modal" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-icon"><i class="fa-solid fa-calendar-check"></i></div>
+      <h2>Appointment Booked!</h2>
+      <p id="booking-confirmation-text">Your appointment has been confirmed.</p>
+      <p style="font-size:0.85rem;color:#999;margin-top:8px;">A confirmation will be sent to your phone.</p>
+      <button class="modal-btn" onclick="document.getElementById('booking-success-modal').style.display='none'">Done</button>
+    </div>
+  </div>
+</main>
+
+<div id="footer-placeholder"></div>
+
+<script src="components.js"></script>
+<script>
+  const doctorsData = [
+    {
+      name: "Dr. Sarah Mitchell", specialty: "General Practice", clinic: "Paws & Care Clinic",
+      rating: 4.9, reviews: 324, experience: "12 years",
+      availability: "available", slots: ["10:00 AM", "11:00 AM", "2:00 PM"],
+      avatar: "SM", color: "#e0b06d",
+      languages: ["English", "Spanish"],
+      about: "Dr. Mitchell specializes in preventive care and wellness exams for dogs and cats."
+    },
+    {
+      name: "Dr. James Patel", specialty: "Surgery", clinic: "Metro Pet Hospital",
+      rating: 4.8, reviews: 210, experience: "18 years",
+      availability: "available", slots: ["9:00 AM", "3:00 PM"],
+      avatar: "JP", color: "#9bb4c8",
+      languages: ["English", "Hindi"],
+      about: "Board-certified surgeon specializing in soft tissue and orthopedic procedures."
+    },
+    {
+      name: "Dr. Emma Rodriguez", specialty: "Cardiology", clinic: "Sunrise Animal Hospital",
+      rating: 4.7, reviews: 178, experience: "9 years",
+      availability: "tomorrow", slots: ["10:00 AM", "11:00 AM"],
+      avatar: "ER", color: "#c08bb0",
+      languages: ["English", "Spanish", "Portuguese"],
+      about: "Cardiac specialist with expertise in echocardiography and arrhythmia management."
+    },
+    {
+      name: "Dr. David Chen", specialty: "Exotic Animals", clinic: "Exotic Animal Specialists",
+      rating: 4.9, reviews: 142, experience: "15 years",
+      availability: "available", slots: ["11:00 AM", "4:00 PM"],
+      avatar: "DC", color: "#7bb87b",
+      languages: ["English", "Mandarin"],
+      about: "Expert in avian, reptile, and small mammal medicine and surgery."
+    },
+    {
+      name: "Dr. Priya Sharma", specialty: "Dermatology", clinic: "Greenfield Pet Medical Center",
+      rating: 4.6, reviews: 95, experience: "7 years",
+      availability: "tomorrow", slots: ["9:00 AM", "2:00 PM", "3:00 PM"],
+      avatar: "PS", color: "#e08080",
+      languages: ["English", "Hindi", "Tamil"],
+      about: "Specializes in allergic skin conditions, chronic dermatitis, and ear diseases."
+    },
+    {
+      name: "Dr. Michael Thompson", specialty: "Oncology", clinic: "BlueCross Advanced Veterinary Hospital",
+      rating: 4.8, reviews: 267, experience: "20 years",
+      availability: "available", slots: ["10:00 AM"],
+      avatar: "MT", color: "#a89ad4",
+      languages: ["English"],
+      about: "Pioneering oncologist offering chemotherapy, immunotherapy, and radiation services."
+    },
+  ];
+
+  let selectedDoctor = null;
+
+  function renderDoctors(data) {
+    const grid = document.getElementById('doctors-grid');
+    const noDoc = document.getElementById('no-doctors');
+    if (data.length === 0) { grid.innerHTML = ''; noDoc.style.display='flex'; return; }
+    noDoc.style.display = 'none';
+    grid.innerHTML = data.map((doc, i) => `
+      <div class="doctor-card" style="animation-delay:${i*0.1}s">
+        <div class="doctor-avatar" style="background:${doc.color};">${doc.avatar}</div>
+        <div class="doctor-avail-badge ${doc.availability === 'available' ? 'avail-today' : 'avail-tomorrow'}">
+          ${doc.availability === 'available' ? '● Available Today' : '○ Available Tomorrow'}
+        </div>
+        <h3 class="doctor-name">${doc.name}</h3>
+        <p class="doctor-specialty"><i class="fa-solid fa-stethoscope"></i> ${doc.specialty}</p>
+        <p class="doctor-clinic"><i class="fa-solid fa-hospital"></i> ${doc.clinic}</p>
+        <p class="doctor-exp"><i class="fa-solid fa-award"></i> ${doc.experience} experience</p>
+        <div class="doctor-rating">
+          ${'★'.repeat(Math.floor(doc.rating))}${'☆'.repeat(5-Math.floor(doc.rating))}
+          <span>${doc.rating} (${doc.reviews})</span>
+        </div>
+        <p class="doctor-about">${doc.about}</p>
+        <div class="time-slots">
+          ${doc.slots.map(s => `<span class="time-slot">${s}</span>`).join('')}
+        </div>
+        <button class="clinic-btn primary" style="width:100%;margin-top:12px;" onclick="openBooking(${i})">
+          <i class="fa-solid fa-calendar-plus"></i> Book Appointment
+        </button>
+      </div>`).join('');
+  }
+
+  function filterDoctors() {
+    const query = document.getElementById('doc-search').value.toLowerCase();
+    const specialty = document.getElementById('doc-specialty-filter').value;
+    const avail = document.getElementById('doc-avail-filter').value;
+    const filtered = doctorsData.filter(d =>
+      (d.name.toLowerCase().includes(query) || d.specialty.toLowerCase().includes(query)) &&
+      (specialty === 'all' || d.specialty === specialty) &&
+      (avail === 'all' || d.availability === avail || (avail === 'available' && d.availability === 'available') || (avail === 'tomorrow' && d.availability === 'tomorrow'))
+    );
+    renderDoctors(filtered);
+  }
+
+  function openBooking(idx) {
+    selectedDoctor = doctorsData[idx];
+    document.getElementById('booking-doctor-name').textContent = selectedDoctor.name;
+    const bookDate = document.getElementById('book-date');
+    const today = new Date(); bookDate.min = today.toISOString().split('T')[0];
+    document.getElementById('booking-section').style.display = 'block';
+    document.getElementById('booking-section').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function closeBooking() {
+    document.getElementById('booking-section').style.display = 'none';
+    selectedDoctor = null;
+  }
+
+  function submitBooking() {
+    let valid = true;
+    const fields = [
+      ['book-name', 'err-book-name', 'Name is required', v => v.length > 0],
+      ['book-pet', 'err-book-pet', "Pet's name is required", v => v.length > 0],
+      ['book-phone', 'err-book-phone', 'Phone is required', v => v.length >= 7],
+      ['book-date', 'err-book-date', 'Date is required', v => v.length > 0],
+      ['book-time', 'err-book-time', 'Please select a time slot', v => v.length > 0],
+      ['book-pettype', 'err-book-pettype', 'Please select pet type', v => v.length > 0],
+    ];
+    fields.forEach(([id, errId, msg, test]) => {
+      const val = document.getElementById(id)?.value.trim();
+      const errEl = document.getElementById(errId);
+      if (!test(val)) { if (errEl) errEl.textContent = msg; valid = false; }
+      else { if (errEl) errEl.textContent = ''; }
+    });
+    if (!valid) return;
+    const name = document.getElementById('book-name').value;
+    const pet = document.getElementById('book-pet').value;
+    const date = document.getElementById('book-date').value;
+    const time = document.getElementById('book-time').value;
+    document.getElementById('booking-confirmation-text').textContent =
+      `${name}'s pet "${pet}" is booked with ${selectedDoctor.name} on ${date} at ${time}.`;
+    document.getElementById('booking-success-modal').style.display = 'flex';
+    closeBooking();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => renderDoctors(doctorsData));
+</script>
+</body>
+</html>
